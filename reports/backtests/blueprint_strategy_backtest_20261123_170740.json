@@ -1,0 +1,5087 @@
+[
+  {
+    "symbol": "XAUUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-09-15 04:00",
+    "end_date": "2026-11-23 11:15",
+    "starting_balance": 100000.0,
+    "ending_balance": 102793.45,
+    "total_signals": 7,
+    "executed_trades": 7,
+    "winning_trades": 4,
+    "losing_trades": 3,
+    "breakeven_trades": 0,
+    "win_rate_pct": 57.14,
+    "net_pnl_usd": 2793.45,
+    "net_pnl_r": 2.81,
+    "profit_factor": 2.18,
+    "expectancy_r": 0.4,
+    "expectancy_usd": 399.06,
+    "max_drawdown_usd": 1040.58,
+    "max_drawdown_pct": 1.04,
+    "sharpe_ratio": 1.7,
+    "deflated_sharpe_ratio": 0.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.78,
+    "avg_mfe_r": 1.27,
+    "avg_post_exit_mfe_r": 2.11,
+    "trades": [
+      {
+        "trade_id": "TRD-20260928-001",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4182.175,
+          "stop_loss": 4194.4128,
+          "take_profit": 4158.3494,
+          "planned_rr": 3.31,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1040.58,
+          "lots": 0.84,
+          "bars_held": 13,
+          "entry_time": "2026-09-28 11:00",
+          "exit_time": "2026-09-28 12:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 17.53,
+          "mae_r_multiple": -1.47,
+          "mfe_ticks": 3.38,
+          "mfe_r_multiple": 0.28,
+          "post_exit_mfe_4h": 0.73
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260928-002",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4173.5748,
+          "stop_loss": 4194.6924,
+          "take_profit": 4132.7896,
+          "planned_rr": 2.0,
+          "realized_rr": 0.78,
+          "realized_pnl_usd": 775.41,
+          "lots": 0.49,
+          "bars_held": 169,
+          "entry_time": "2026-09-28 13:25",
+          "exit_time": "2026-09-29 04:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 19.63,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 30.47,
+          "mfe_r_multiple": 1.49,
+          "post_exit_mfe_4h": 1.49
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261013-003",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4191.9752,
+          "stop_loss": 4213.958,
+          "take_profit": 4149.4596,
+          "planned_rr": 2.0,
+          "realized_rr": 2.45,
+          "realized_pnl_usd": 2440.79,
+          "lots": 0.47,
+          "bars_held": 262,
+          "entry_time": "2026-10-13 13:55",
+          "exit_time": "2026-10-14 12:40"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 4.92,
+          "mae_r_multiple": -0.23,
+          "mfe_ticks": 84.77,
+          "mfe_r_multiple": 3.99,
+          "post_exit_mfe_4h": 4.25
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20261113-004",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3897.175,
+          "stop_loss": 3910.8006,
+          "take_profit": 3870.5738,
+          "planned_rr": 2.0,
+          "realized_rr": 1.77,
+          "realized_pnl_usd": 1808.72,
+          "lots": 0.77,
+          "bars_held": 163,
+          "entry_time": "2026-11-13 10:40",
+          "exit_time": "2026-11-16 01:25"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 12.72,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 34.67,
+          "mfe_r_multiple": 2.61,
+          "post_exit_mfe_4h": 2.61
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-005",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3861.675,
+          "stop_loss": 3911.3685,
+          "take_profit": 3762.938,
+          "planned_rr": 2.0,
+          "realized_rr": -0.11,
+          "realized_pnl_usd": -112.87,
+          "lots": 0.21,
+          "bars_held": 49,
+          "entry_time": "2026-11-16 15:55",
+          "exit_time": "2026-11-16 20:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 12.72,
+          "mae_r_multiple": -0.26,
+          "mfe_ticks": 17.97,
+          "mfe_r_multiple": 0.36,
+          "post_exit_mfe_4h": 0.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261117-006",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3869.475,
+          "stop_loss": 3910.7004,
+          "take_profit": 3787.6742,
+          "planned_rr": 2.0,
+          "realized_rr": 0.13,
+          "realized_pnl_usd": 135.63,
+          "lots": 0.25,
+          "bars_held": 24,
+          "entry_time": "2026-11-17 08:00",
+          "exit_time": "2026-11-17 10:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 7.53,
+          "mae_r_multiple": -0.18,
+          "mfe_ticks": 6.97,
+          "mfe_r_multiple": 0.17,
+          "post_exit_mfe_4h": 0.34
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261118-007",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3773.7751,
+          "stop_loss": 3776.9593,
+          "take_profit": 3768.0567,
+          "planned_rr": 5.11,
+          "realized_rr": -1.17,
+          "realized_pnl_usd": -1213.65,
+          "lots": 3.64,
+          "bars_held": 1,
+          "entry_time": "2026-11-18 07:05",
+          "exit_time": "2026-11-18 07:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 4.02,
+          "mae_r_multiple": -1.41,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 4.99
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "XAUUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "UNGUARDED_BASELINE",
+    "timeframe": "5m",
+    "start_date": "2026-09-15 04:00",
+    "end_date": "2026-11-23 11:15",
+    "starting_balance": 100000.0,
+    "ending_balance": 111757.82,
+    "total_signals": 26,
+    "executed_trades": 26,
+    "winning_trades": 15,
+    "losing_trades": 11,
+    "breakeven_trades": 0,
+    "win_rate_pct": 57.69,
+    "net_pnl_usd": 11757.82,
+    "net_pnl_r": 11.47,
+    "profit_factor": 2.21,
+    "expectancy_r": 0.44,
+    "expectancy_usd": 452.22,
+    "max_drawdown_usd": 2460.63,
+    "max_drawdown_pct": 2.27,
+    "sharpe_ratio": 3.17,
+    "deflated_sharpe_ratio": 1.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.75,
+    "avg_mfe_r": 1.41,
+    "avg_post_exit_mfe_r": 2.95,
+    "trades": [
+      {
+        "trade_id": "TRD-20260916-001",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4387.4748,
+          "stop_loss": 4414.3984,
+          "take_profit": 4334.2776,
+          "planned_rr": 4.3,
+          "realized_rr": 1.95,
+          "realized_pnl_usd": 1947.85,
+          "lots": 0.38,
+          "bars_held": 27,
+          "entry_time": "2026-09-16 16:25",
+          "exit_time": "2026-09-16 18:40"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 25.63,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 88.57,
+          "mfe_r_multiple": 3.33,
+          "post_exit_mfe_4h": 4.29
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260916-002",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4333.8752,
+          "stop_loss": 4417.072,
+          "take_profit": 4168.1316,
+          "planned_rr": 2.0,
+          "realized_rr": 0.32,
+          "realized_pnl_usd": 327.9,
+          "lots": 0.12,
+          "bars_held": 1,
+          "entry_time": "2026-09-16 18:45",
+          "exit_time": "2026-09-16 18:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.52,
+          "mae_r_multiple": -0.04,
+          "mfe_ticks": 29.88,
+          "mfe_r_multiple": 0.36,
+          "post_exit_mfe_4h": 0.73
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20260917-003",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4387.0998,
+          "stop_loss": 4379.6818,
+          "take_profit": 4399.3358,
+          "planned_rr": 3.07,
+          "realized_rr": -1.24,
+          "realized_pnl_usd": -1263.86,
+          "lots": 1.67,
+          "bars_held": 7,
+          "entry_time": "2026-09-17 22:30",
+          "exit_time": "2026-09-17 23:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 8.8,
+          "mae_r_multiple": -1.44,
+          "mfe_ticks": 1.4,
+          "mfe_r_multiple": 0.23,
+          "post_exit_mfe_4h": 1.5
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260928-004",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4182.175,
+          "stop_loss": 4194.4128,
+          "take_profit": 4158.3494,
+          "planned_rr": 3.31,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1052.96,
+          "lots": 0.85,
+          "bars_held": 13,
+          "entry_time": "2026-09-28 11:00",
+          "exit_time": "2026-09-28 12:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 17.53,
+          "mae_r_multiple": -1.47,
+          "mfe_ticks": 3.38,
+          "mfe_r_multiple": 0.28,
+          "post_exit_mfe_4h": 0.73
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261001-005",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4201.4002,
+          "stop_loss": 4214.0135,
+          "take_profit": 4178.7736,
+          "planned_rr": 1.29,
+          "realized_rr": -0.34,
+          "realized_pnl_usd": -171.59,
+          "lots": 0.44,
+          "bars_held": 4,
+          "entry_time": "2026-10-01 22:10",
+          "exit_time": "2026-10-01 22:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.7,
+          "mae_r_multiple": -0.33,
+          "mfe_ticks": 0.3,
+          "mfe_r_multiple": 0.03,
+          "post_exit_mfe_4h": 0.03
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261002-006",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4204.5749,
+          "stop_loss": 4213.9264,
+          "take_profit": 4186.5219,
+          "planned_rr": 1.86,
+          "realized_rr": 0.56,
+          "realized_pnl_usd": 281.88,
+          "lots": 0.55,
+          "bars_held": 1,
+          "entry_time": "2026-10-02 00:05",
+          "exit_time": "2026-10-02 00:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.22,
+          "mae_r_multiple": -0.14,
+          "mfe_ticks": 5.97,
+          "mfe_r_multiple": 0.66,
+          "post_exit_mfe_4h": 4.62
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261008-007",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4145.825,
+          "stop_loss": 4137.0135,
+          "take_profit": 4162.798,
+          "planned_rr": 2.0,
+          "realized_rr": 0.27,
+          "realized_pnl_usd": 274.33,
+          "lots": 1.18,
+          "bars_held": 1,
+          "entry_time": "2026-10-08 01:10",
+          "exit_time": "2026-10-08 01:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 2.93,
+          "mae_r_multiple": -0.34,
+          "mfe_ticks": 2.68,
+          "mfe_r_multiple": 0.32,
+          "post_exit_mfe_4h": 2.45
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261013-008",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4191.9752,
+          "stop_loss": 4213.958,
+          "take_profit": 4149.4596,
+          "planned_rr": 2.0,
+          "realized_rr": 2.43,
+          "realized_pnl_usd": 2440.79,
+          "lots": 0.47,
+          "bars_held": 262,
+          "entry_time": "2026-10-13 13:55",
+          "exit_time": "2026-10-14 12:40"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 4.92,
+          "mae_r_multiple": -0.23,
+          "mfe_ticks": 84.77,
+          "mfe_r_multiple": 3.99,
+          "post_exit_mfe_4h": 4.25
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20261020-009",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4136.9002,
+          "stop_loss": 4150.3513,
+          "take_profit": 4112.598,
+          "planned_rr": 2.0,
+          "realized_rr": 0.24,
+          "realized_pnl_usd": 250.78,
+          "lots": 0.85,
+          "bars_held": 10,
+          "entry_time": "2026-10-20 22:55",
+          "exit_time": "2026-10-20 23:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 2.4,
+          "mae_r_multiple": -0.2,
+          "mfe_ticks": 4.0,
+          "mfe_r_multiple": 0.33,
+          "post_exit_mfe_4h": 1.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261021-010",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4146.5749,
+          "stop_loss": 4159.8768,
+          "take_profit": 4120.6211,
+          "planned_rr": 2.0,
+          "realized_rr": -1.03,
+          "realized_pnl_usd": -1062.7,
+          "lots": 0.79,
+          "bars_held": 24,
+          "entry_time": "2026-10-21 18:45",
+          "exit_time": "2026-10-21 20:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 13.72,
+          "mae_r_multiple": -1.06,
+          "mfe_ticks": 24.28,
+          "mfe_r_multiple": 1.87,
+          "post_exit_mfe_4h": 1.87
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261022-011",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4038.2751,
+          "stop_loss": 4048.1185,
+          "take_profit": 4019.2383,
+          "planned_rr": 3.96,
+          "realized_rr": 2.43,
+          "realized_pnl_usd": 2479.2,
+          "lots": 1.07,
+          "bars_held": 30,
+          "entry_time": "2026-10-22 23:30",
+          "exit_time": "2026-10-23 02:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 9.12,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 37.38,
+          "mfe_r_multiple": 3.93,
+          "post_exit_mfe_4h": 3.93
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20261023-012",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4036.0749,
+          "stop_loss": 4048.427,
+          "take_profit": 4012.0207,
+          "planned_rr": 3.93,
+          "realized_rr": -1.05,
+          "realized_pnl_usd": -1100.73,
+          "lots": 0.87,
+          "bars_held": 14,
+          "entry_time": "2026-10-23 12:10",
+          "exit_time": "2026-10-23 13:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 14.13,
+          "mae_r_multiple": -1.17,
+          "mfe_ticks": 0.07,
+          "mfe_r_multiple": 0.01,
+          "post_exit_mfe_4h": 3.91
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261023-013",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4037.575,
+          "stop_loss": 4048.6905,
+          "take_profit": 4016.794,
+          "planned_rr": 3.25,
+          "realized_rr": 2.41,
+          "realized_pnl_usd": 2490.52,
+          "lots": 0.99,
+          "bars_held": 10,
+          "entry_time": "2026-10-23 13:35",
+          "exit_time": "2026-10-23 14:25"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.73,
+          "mae_r_multiple": -0.36,
+          "mfe_ticks": 47.27,
+          "mfe_r_multiple": 4.55,
+          "post_exit_mfe_4h": 4.67
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20261028-014",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4061.325,
+          "stop_loss": 4042.2754,
+          "take_profit": 4098.7742,
+          "planned_rr": 2.0,
+          "realized_rr": -1.03,
+          "realized_pnl_usd": -1094.38,
+          "lots": 0.57,
+          "bars_held": 20,
+          "entry_time": "2026-10-28 16:50",
+          "exit_time": "2026-10-28 18:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 24.43,
+          "mae_r_multiple": -1.3,
+          "mfe_ticks": 3.28,
+          "mfe_r_multiple": 0.17,
+          "post_exit_mfe_4h": 1.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261029-015",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4053.0749,
+          "stop_loss": 4058.5247,
+          "take_profit": 4042.8253,
+          "planned_rr": 3.22,
+          "realized_rr": -1.09,
+          "realized_pnl_usd": -1142.36,
+          "lots": 2.04,
+          "bars_held": 1,
+          "entry_time": "2026-10-29 01:00",
+          "exit_time": "2026-10-29 01:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 6.73,
+          "mae_r_multiple": -1.31,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.0
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261103-016",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3934.5,
+          "stop_loss": 3927.6352,
+          "take_profit": 3945.6296,
+          "planned_rr": 7.4,
+          "realized_rr": 1.83,
+          "realized_pnl_usd": 1898.93,
+          "lots": 1.86,
+          "bars_held": 25,
+          "entry_time": "2026-11-03 21:15",
+          "exit_time": "2026-11-04 00:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.6,
+          "mae_r_multiple": -0.29,
+          "mfe_ticks": 14.8,
+          "mfe_r_multiple": 2.66,
+          "post_exit_mfe_4h": 7.17
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261104-017",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3949.7249,
+          "stop_loss": 3926.7433,
+          "take_profit": 3995.0381,
+          "planned_rr": 2.0,
+          "realized_rr": 2.47,
+          "realized_pnl_usd": 2601.86,
+          "lots": 0.47,
+          "bars_held": 62,
+          "entry_time": "2026-11-04 01:10",
+          "exit_time": "2026-11-04 06:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 12.72,
+          "mae_r_multiple": -0.56,
+          "mfe_ticks": 82.67,
+          "mfe_r_multiple": 3.65,
+          "post_exit_mfe_4h": 3.95
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20261109-018",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4115.325,
+          "stop_loss": 4108.8254,
+          "take_profit": 4127.6742,
+          "planned_rr": 6.92,
+          "realized_rr": -0.22,
+          "realized_pnl_usd": -240.61,
+          "lots": 1.75,
+          "bars_held": 4,
+          "entry_time": "2026-11-09 18:25",
+          "exit_time": "2026-11-09 18:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.72,
+          "mae_r_multiple": -0.6,
+          "mfe_ticks": 1.57,
+          "mfe_r_multiple": 0.26,
+          "post_exit_mfe_4h": 5.62
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261110-019",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4044.325,
+          "stop_loss": 4033.3704,
+          "take_profit": 4065.5842,
+          "planned_rr": 2.0,
+          "realized_rr": 1.97,
+          "realized_pnl_usd": 2121.36,
+          "lots": 1.01,
+          "bars_held": 78,
+          "entry_time": "2026-11-10 23:20",
+          "exit_time": "2026-11-11 05:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 10.22,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 29.37,
+          "mfe_r_multiple": 2.76,
+          "post_exit_mfe_4h": 2.76
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261113-020",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3897.175,
+          "stop_loss": 3910.8006,
+          "take_profit": 3870.5738,
+          "planned_rr": 2.0,
+          "realized_rr": 1.77,
+          "realized_pnl_usd": 1949.66,
+          "lots": 0.83,
+          "bars_held": 163,
+          "entry_time": "2026-11-13 10:40",
+          "exit_time": "2026-11-16 01:25"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 12.72,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 34.67,
+          "mfe_r_multiple": 2.61,
+          "post_exit_mfe_4h": 2.61
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-021",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3861.675,
+          "stop_loss": 3911.3685,
+          "take_profit": 3762.938,
+          "planned_rr": 2.0,
+          "realized_rr": -0.11,
+          "realized_pnl_usd": -123.62,
+          "lots": 0.23,
+          "bars_held": 49,
+          "entry_time": "2026-11-16 15:55",
+          "exit_time": "2026-11-16 20:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 12.72,
+          "mae_r_multiple": -0.26,
+          "mfe_ticks": 17.97,
+          "mfe_r_multiple": 0.36,
+          "post_exit_mfe_4h": 0.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-022",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3863.625,
+          "stop_loss": 3845.0952,
+          "take_profit": 3900.0346,
+          "planned_rr": 2.0,
+          "realized_rr": 0.34,
+          "realized_pnl_usd": 379.72,
+          "lots": 0.61,
+          "bars_held": 57,
+          "entry_time": "2026-11-16 23:45",
+          "exit_time": "2026-11-17 04:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 17.73,
+          "mae_r_multiple": -0.97,
+          "mfe_ticks": 18.77,
+          "mfe_r_multiple": 1.03,
+          "post_exit_mfe_4h": 1.43
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261117-023",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3878.875,
+          "stop_loss": 3910.9385,
+          "take_profit": 3815.398,
+          "planned_rr": 2.0,
+          "realized_rr": 0.46,
+          "realized_pnl_usd": 518.88,
+          "lots": 0.35,
+          "bars_held": 48,
+          "entry_time": "2026-11-17 06:00",
+          "exit_time": "2026-11-17 10:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.02,
+          "mae_r_multiple": -0.1,
+          "mfe_ticks": 16.37,
+          "mfe_r_multiple": 0.52,
+          "post_exit_mfe_4h": 0.73
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261117-024",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3864.825,
+          "stop_loss": 3845.1199,
+          "take_profit": 3903.5852,
+          "planned_rr": 2.0,
+          "realized_rr": -1.03,
+          "realized_pnl_usd": -1160.3,
+          "lots": 0.58,
+          "bars_held": 25,
+          "entry_time": "2026-11-17 11:30",
+          "exit_time": "2026-11-17 13:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 23.63,
+          "mae_r_multiple": -1.22,
+          "mfe_ticks": 8.67,
+          "mfe_r_multiple": 0.45,
+          "post_exit_mfe_4h": 0.81
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261118-025",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3773.7751,
+          "stop_loss": 3776.9593,
+          "take_profit": 3768.0567,
+          "planned_rr": 5.11,
+          "realized_rr": -1.17,
+          "realized_pnl_usd": -1300.34,
+          "lots": 3.9,
+          "bars_held": 1,
+          "entry_time": "2026-11-18 07:05",
+          "exit_time": "2026-11-18 07:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 4.02,
+          "mae_r_multiple": -1.41,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 4.99
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261118-026",
+        "profile": "PROFILE_A",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3775.175,
+          "stop_loss": 3776.9145,
+          "take_profit": 3772.346,
+          "planned_rr": 11.31,
+          "realized_rr": 1.37,
+          "realized_pnl_usd": 1507.6,
+          "lots": 7.79,
+          "bars_held": 2,
+          "entry_time": "2026-11-18 07:15",
+          "exit_time": "2026-11-18 07:25"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.33,
+          "mae_r_multiple": -0.94,
+          "mfe_ticks": 3.17,
+          "mfe_r_multiple": 2.24,
+          "post_exit_mfe_4h": 11.08
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "XAUUSD",
+    "profile": "PROFILE_B",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-09-15 04:00",
+    "end_date": "2026-11-23 11:15",
+    "starting_balance": 100000.0,
+    "ending_balance": 98680.95,
+    "total_signals": 17,
+    "executed_trades": 16,
+    "winning_trades": 4,
+    "losing_trades": 7,
+    "breakeven_trades": 5,
+    "win_rate_pct": 25.0,
+    "net_pnl_usd": -1319.05,
+    "net_pnl_r": -1.44,
+    "profit_factor": 0.75,
+    "expectancy_r": -0.09,
+    "expectancy_usd": -82.44,
+    "max_drawdown_usd": 2887.15,
+    "max_drawdown_pct": 2.89,
+    "sharpe_ratio": -0.61,
+    "deflated_sharpe_ratio": 0.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.62,
+    "avg_mfe_r": 0.8,
+    "avg_post_exit_mfe_r": 1.7,
+    "trades": [
+      {
+        "trade_id": "TRD-20260916-001",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4369.4752,
+          "stop_loss": 4406.6653,
+          "take_profit": 4296.545,
+          "planned_rr": 2.0,
+          "realized_rr": -1.01,
+          "realized_pnl_usd": -1008.18,
+          "lots": 0.27,
+          "bars_held": 47,
+          "entry_time": "2026-09-16 14:00",
+          "exit_time": "2026-09-16 17:55"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 43.62,
+          "mae_r_multiple": -1.2,
+          "mfe_ticks": 4.98,
+          "mfe_r_multiple": 0.14,
+          "post_exit_mfe_4h": 2.64
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260918-002",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4398.6248,
+          "stop_loss": 4370.8781,
+          "take_profit": 4453.4682,
+          "planned_rr": 2.0,
+          "realized_rr": -0.01,
+          "realized_pnl_usd": -10.8,
+          "lots": 0.36,
+          "bars_held": 84,
+          "entry_time": "2026-09-18 16:05",
+          "exit_time": "2026-09-21 00:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.82,
+          "mae_r_multiple": -0.03,
+          "mfe_ticks": 36.58,
+          "mfe_r_multiple": 1.33,
+          "post_exit_mfe_4h": 1.33
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260921-003",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4390.3751,
+          "stop_loss": 4414.5413,
+          "take_profit": 4343.4927,
+          "planned_rr": 2.0,
+          "realized_rr": -0.01,
+          "realized_pnl_usd": -12.6,
+          "lots": 0.42,
+          "bars_held": 22,
+          "entry_time": "2026-09-21 13:30",
+          "exit_time": "2026-09-21 15:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 3.92,
+          "mae_r_multiple": -0.17,
+          "mfe_ticks": 30.08,
+          "mfe_r_multiple": 1.28,
+          "post_exit_mfe_4h": 1.28
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260922-004",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4360.0252,
+          "stop_loss": 4343.5648,
+          "take_profit": 4392.296,
+          "planned_rr": 1.7,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -514.92,
+          "lots": 0.31,
+          "bars_held": 7,
+          "entry_time": "2026-09-22 07:15",
+          "exit_time": "2026-09-22 07:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 22.63,
+          "mae_r_multiple": -1.4,
+          "mfe_ticks": 0.68,
+          "mfe_r_multiple": 0.04,
+          "post_exit_mfe_4h": 0.79
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260924-005",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4301.675,
+          "stop_loss": 4332.1261,
+          "take_profit": 4241.4228,
+          "planned_rr": 2.0,
+          "realized_rr": -0.57,
+          "realized_pnl_usd": -560.17,
+          "lots": 0.33,
+          "bars_held": 66,
+          "entry_time": "2026-09-24 20:30",
+          "exit_time": "2026-09-25 03:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 29.32,
+          "mae_r_multiple": -0.97,
+          "mfe_ticks": 2.38,
+          "mfe_r_multiple": 0.08,
+          "post_exit_mfe_4h": 0.08
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20260925-006",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4306.2751,
+          "stop_loss": 4320.8153,
+          "take_profit": 4277.8447,
+          "planned_rr": 2.0,
+          "realized_rr": 0.04,
+          "realized_pnl_usd": 36.23,
+          "lots": 0.69,
+          "bars_held": 3,
+          "entry_time": "2026-09-25 03:45",
+          "exit_time": "2026-09-25 04:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.72,
+          "mae_r_multiple": -0.12,
+          "mfe_ticks": 3.07,
+          "mfe_r_multiple": 0.22,
+          "post_exit_mfe_4h": 1.12
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20260930-007",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4222.3752,
+          "stop_loss": 4227.4691,
+          "take_profit": 4212.8374,
+          "planned_rr": 5.26,
+          "realized_rr": -0.06,
+          "realized_pnl_usd": -61.5,
+          "lots": 2.05,
+          "bars_held": 30,
+          "entry_time": "2026-09-30 09:05",
+          "exit_time": "2026-09-30 11:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.42,
+          "mae_r_multiple": -0.3,
+          "mfe_ticks": 14.58,
+          "mfe_r_multiple": 3.06,
+          "post_exit_mfe_4h": 3.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261002-008",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4204.5749,
+          "stop_loss": 4213.0265,
+          "take_profit": 4188.3217,
+          "planned_rr": 1.79,
+          "realized_rr": 0.63,
+          "realized_pnl_usd": 307.51,
+          "lots": 0.6,
+          "bars_held": 1,
+          "entry_time": "2026-10-02 00:05",
+          "exit_time": "2026-10-02 00:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 1.22,
+          "mae_r_multiple": -0.15,
+          "mfe_ticks": 5.97,
+          "mfe_r_multiple": 0.74,
+          "post_exit_mfe_4h": 5.13
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261016-009",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4178.325,
+          "stop_loss": 4170.0621,
+          "take_profit": 4194.2008,
+          "planned_rr": 2.48,
+          "realized_rr": -1.06,
+          "realized_pnl_usd": -1043.2,
+          "lots": 1.24,
+          "bars_held": 5,
+          "entry_time": "2026-10-16 01:05",
+          "exit_time": "2026-10-16 01:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 10.82,
+          "mae_r_multiple": -1.36,
+          "mfe_ticks": 3.38,
+          "mfe_r_multiple": 0.43,
+          "post_exit_mfe_4h": 1.81
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261016-010",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4189.7249,
+          "stop_loss": 4174.4271,
+          "take_profit": 4219.6705,
+          "planned_rr": 2.07,
+          "realized_rr": -0.02,
+          "realized_pnl_usd": -19.5,
+          "lots": 0.65,
+          "bars_held": 54,
+          "entry_time": "2026-10-16 19:25",
+          "exit_time": "2026-10-19 01:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 8.62,
+          "mae_r_multiple": -0.58,
+          "mfe_ticks": 18.68,
+          "mfe_r_multiple": 1.25,
+          "post_exit_mfe_4h": 1.25
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261020-011",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4157.5749,
+          "stop_loss": 4167.2547,
+          "take_profit": 4138.8653,
+          "planned_rr": 2.5,
+          "realized_rr": 3.56,
+          "realized_pnl_usd": 3458.02,
+          "lots": 1.04,
+          "bars_held": 35,
+          "entry_time": "2026-10-20 05:05",
+          "exit_time": "2026-10-20 08:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.93,
+          "mae_r_multiple": -0.1,
+          "mfe_ticks": 20.97,
+          "mfe_r_multiple": 2.24,
+          "post_exit_mfe_4h": 2.57
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261023-012",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4036.0749,
+          "stop_loss": 4046.7271,
+          "take_profit": 4015.4205,
+          "planned_rr": 3.44,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1047.81,
+          "lots": 0.97,
+          "bars_held": 7,
+          "entry_time": "2026-10-23 12:10",
+          "exit_time": "2026-10-23 12:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 10.93,
+          "mae_r_multiple": -1.06,
+          "mfe_ticks": 0.07,
+          "mfe_r_multiple": 0.01,
+          "post_exit_mfe_4h": 0.86
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261028-013",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4055.625,
+          "stop_loss": 4041.6075,
+          "take_profit": 4083.01,
+          "planned_rr": 2.0,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1034.23,
+          "lots": 0.73,
+          "bars_held": 19,
+          "entry_time": "2026-10-28 16:55",
+          "exit_time": "2026-10-28 18:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 18.73,
+          "mae_r_multiple": -1.37,
+          "mfe_ticks": 8.98,
+          "mfe_r_multiple": 0.66,
+          "post_exit_mfe_4h": 1.87
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261106-014",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4061.4251,
+          "stop_loss": 4039.1163,
+          "take_profit": 4105.3927,
+          "planned_rr": 3.94,
+          "realized_rr": 0.11,
+          "realized_pnl_usd": 109.12,
+          "lots": 0.45,
+          "bars_held": 35,
+          "entry_time": "2026-11-06 05:05",
+          "exit_time": "2026-11-06 08:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 16.93,
+          "mae_r_multiple": -0.77,
+          "mfe_ticks": 5.37,
+          "mfe_r_multiple": 0.24,
+          "post_exit_mfe_4h": 1.33
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261106-015",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 4063.9251,
+          "stop_loss": 4039.153,
+          "take_profit": 4112.8193,
+          "planned_rr": 2.0,
+          "realized_rr": 0.09,
+          "realized_pnl_usd": 89.0,
+          "lots": 0.4,
+          "bars_held": 1,
+          "entry_time": "2026-11-06 08:05",
+          "exit_time": "2026-11-06 08:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 2.63,
+          "mae_r_multiple": -0.11,
+          "mfe_ticks": 2.37,
+          "mfe_r_multiple": 0.1,
+          "post_exit_mfe_4h": 1.1
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261119-016",
+        "profile": "PROFILE_B",
+        "symbol": "XAUUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 3744.375,
+          "stop_loss": 3794.2602,
+          "take_profit": 3645.2546,
+          "planned_rr": 2.0,
+          "realized_rr": -0.01,
+          "realized_pnl_usd": -6.0,
+          "lots": 0.2,
+          "bars_held": 50,
+          "entry_time": "2026-11-19 01:25",
+          "exit_time": "2026-11-19 05:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 13.23,
+          "mae_r_multiple": -0.27,
+          "mfe_ticks": 49.87,
+          "mfe_r_multiple": 1.01,
+          "post_exit_mfe_4h": 1.01
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "BTCUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-09-25 00:00",
+    "end_date": "2026-11-23 11:28",
+    "starting_balance": 100000.0,
+    "ending_balance": 116990.16,
+    "total_signals": 24,
+    "executed_trades": 23,
+    "winning_trades": 16,
+    "losing_trades": 7,
+    "breakeven_trades": 0,
+    "win_rate_pct": 69.57,
+    "net_pnl_usd": 16990.16,
+    "net_pnl_r": 18.17,
+    "profit_factor": 3.34,
+    "expectancy_r": 0.79,
+    "expectancy_usd": 738.7,
+    "max_drawdown_usd": 1229.64,
+    "max_drawdown_pct": 1.1,
+    "sharpe_ratio": 4.98,
+    "deflated_sharpe_ratio": 1.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.76,
+    "avg_mfe_r": 1.9,
+    "avg_post_exit_mfe_r": 2.81,
+    "trades": [
+      {
+        "trade_id": "TRD-20260925-001",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84110.2266,
+          "stop_loss": 83775.157,
+          "take_profit": 84755.3658,
+          "planned_rr": 1.25,
+          "realized_rr": 0.37,
+          "realized_pnl_usd": 184.73,
+          "lots": 1.55,
+          "bars_held": 1,
+          "entry_time": "2026-09-25 08:10",
+          "exit_time": "2026-09-25 08:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 125.57,
+          "mfe_r_multiple": 0.39,
+          "post_exit_mfe_4h": 2.2
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20260926-002",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84079.3828,
+          "stop_loss": 83841.9253,
+          "take_profit": 84529.2978,
+          "planned_rr": 2.0,
+          "realized_rr": -1.08,
+          "realized_pnl_usd": -1078.94,
+          "lots": 4.45,
+          "bars_held": 4,
+          "entry_time": "2026-09-26 20:25",
+          "exit_time": "2026-09-26 20:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 264.66,
+          "mae_r_multiple": -1.18,
+          "mfe_ticks": 1.01,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 1.4
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260927-003",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84672.2188,
+          "stop_loss": 84998.9547,
+          "take_profit": 84043.747,
+          "planned_rr": 2.0,
+          "realized_rr": 1.82,
+          "realized_pnl_usd": 1808.39,
+          "lots": 3.15,
+          "bars_held": 67,
+          "entry_time": "2026-09-27 19:30",
+          "exit_time": "2026-09-28 01:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 310.85,
+          "mae_r_multiple": -0.99,
+          "mfe_ticks": 752.22,
+          "mfe_r_multiple": 2.39,
+          "post_exit_mfe_4h": 3.83
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260928-004",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83491.2422,
+          "stop_loss": 83544.3339,
+          "take_profit": 83410.0588,
+          "planned_rr": 10.89,
+          "realized_rr": 0.94,
+          "realized_pnl_usd": 944.5,
+          "lots": 10.0,
+          "bars_held": 1,
+          "entry_time": "2026-09-28 19:30",
+          "exit_time": "2026-09-28 19:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 7.91,
+          "mae_r_multiple": -0.19,
+          "mfe_ticks": 320.52,
+          "mfe_r_multiple": 7.9,
+          "post_exit_mfe_4h": 10.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20260930-005",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83220.8203,
+          "stop_loss": 83423.4319,
+          "take_profit": 82840.5971,
+          "planned_rr": 2.0,
+          "realized_rr": -0.84,
+          "realized_pnl_usd": -852.99,
+          "lots": 5.36,
+          "bars_held": 8,
+          "entry_time": "2026-09-30 03:20",
+          "exit_time": "2026-09-30 04:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 170.17,
+          "mae_r_multiple": -0.9,
+          "mfe_ticks": 28.08,
+          "mfe_r_multiple": 0.15,
+          "post_exit_mfe_4h": 0.37
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261004-006",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85326.5,
+          "stop_loss": 85100.8227,
+          "take_profit": 85752.8546,
+          "planned_rr": 2.0,
+          "realized_rr": 2.22,
+          "realized_pnl_usd": 2245.38,
+          "lots": 4.74,
+          "bars_held": 76,
+          "entry_time": "2026-10-04 15:00",
+          "exit_time": "2026-10-04 21:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 158.45,
+          "mae_r_multiple": -0.74,
+          "mfe_ticks": 723.49,
+          "mfe_r_multiple": 3.39,
+          "post_exit_mfe_4h": 6.38
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-007",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85851.5,
+          "stop_loss": 85383.6681,
+          "take_profit": 86762.1638,
+          "planned_rr": 2.0,
+          "realized_rr": 0.54,
+          "realized_pnl_usd": 555.07,
+          "lots": 2.27,
+          "bars_held": 36,
+          "entry_time": "2026-10-05 06:00",
+          "exit_time": "2026-10-05 09:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 81.07,
+          "mae_r_multiple": -0.18,
+          "mfe_ticks": 618.38,
+          "mfe_r_multiple": 1.36,
+          "post_exit_mfe_4h": 1.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-008",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85892.4688,
+          "stop_loss": 86716.244,
+          "take_profit": 84269.9184,
+          "planned_rr": 2.0,
+          "realized_rr": 2.12,
+          "realized_pnl_usd": 2195.92,
+          "lots": 1.28,
+          "bars_held": 457,
+          "entry_time": "2026-10-05 12:30",
+          "exit_time": "2026-10-07 02:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 802.42,
+          "mae_r_multiple": -0.99,
+          "mfe_ticks": 2318.6,
+          "mfe_r_multiple": 2.86,
+          "post_exit_mfe_4h": 2.86
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261010-009",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 82841.9609,
+          "stop_loss": 82684.667,
+          "take_profit": 83131.5487,
+          "planned_rr": 2.0,
+          "realized_rr": 1.83,
+          "realized_pnl_usd": 1936.12,
+          "lots": 7.32,
+          "bars_held": 233,
+          "entry_time": "2026-10-10 11:40",
+          "exit_time": "2026-10-11 07:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 149.95,
+          "mae_r_multiple": -1.04,
+          "mfe_ticks": 295.07,
+          "mfe_r_multiple": 2.04,
+          "post_exit_mfe_4h": 2.04
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261011-010",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83621.6328,
+          "stop_loss": 83397.4163,
+          "take_profit": 84045.0658,
+          "planned_rr": 2.0,
+          "realized_rr": -1.08,
+          "realized_pnl_usd": -1169.0,
+          "lots": 5.1,
+          "bars_held": 33,
+          "entry_time": "2026-10-11 23:05",
+          "exit_time": "2026-10-12 01:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 267.38,
+          "mae_r_multiple": -1.26,
+          "mfe_ticks": 315.71,
+          "mfe_r_multiple": 1.49,
+          "post_exit_mfe_4h": 1.49
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261013-011",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83217.6328,
+          "stop_loss": 83038.3923,
+          "take_profit": 83551.1138,
+          "planned_rr": 2.0,
+          "realized_rr": 1.83,
+          "realized_pnl_usd": 1949.71,
+          "lots": 6.4,
+          "bars_held": 63,
+          "entry_time": "2026-10-13 19:30",
+          "exit_time": "2026-10-14 00:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 157.2,
+          "mae_r_multiple": -0.94,
+          "mfe_ticks": 412.57,
+          "mfe_r_multiple": 2.47,
+          "post_exit_mfe_4h": 2.47
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261017-012",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81389.7266,
+          "stop_loss": 81600.226,
+          "take_profit": 81004.7278,
+          "planned_rr": 1.32,
+          "realized_rr": 2.28,
+          "realized_pnl_usd": 1242.01,
+          "lots": 2.82,
+          "bars_held": 2,
+          "entry_time": "2026-10-17 21:20",
+          "exit_time": "2026-10-17 21:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 17.99,
+          "mae_r_multiple": -0.09,
+          "mfe_ticks": 489.73,
+          "mfe_r_multiple": 2.54,
+          "post_exit_mfe_4h": 3.48
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261019-013",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 82532.3125,
+          "stop_loss": 82480.2247,
+          "take_profit": 82611.4881,
+          "planned_rr": 6.42,
+          "realized_rr": -0.52,
+          "realized_pnl_usd": -570.88,
+          "lots": 10.0,
+          "bars_held": 4,
+          "entry_time": "2026-10-19 03:00",
+          "exit_time": "2026-10-19 03:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 60.32,
+          "mae_r_multiple": -1.52,
+          "mfe_ticks": 35.77,
+          "mfe_r_multiple": 0.9,
+          "post_exit_mfe_4h": 3.81
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261023-014",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81553.0391,
+          "stop_loss": 81958.5905,
+          "take_profit": 80766.9363,
+          "planned_rr": 2.0,
+          "realized_rr": 1.96,
+          "realized_pnl_usd": 2140.55,
+          "lots": 2.78,
+          "bars_held": 160,
+          "entry_time": "2026-10-23 09:40",
+          "exit_time": "2026-10-23 23:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 398.39,
+          "mae_r_multiple": -1.01,
+          "mfe_ticks": 1097.63,
+          "mfe_r_multiple": 2.79,
+          "post_exit_mfe_4h": 2.91
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261029-015",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 79970.2891,
+          "stop_loss": 79786.1142,
+          "take_profit": 80313.6389,
+          "planned_rr": 2.0,
+          "realized_rr": -1.1,
+          "realized_pnl_usd": -1229.64,
+          "lots": 6.5,
+          "bars_held": 4,
+          "entry_time": "2026-10-29 08:30",
+          "exit_time": "2026-10-29 08:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 224.64,
+          "mae_r_multiple": -1.31,
+          "mfe_ticks": 22.03,
+          "mfe_r_multiple": 0.13,
+          "post_exit_mfe_4h": 1.51
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261102-016",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 77893.3125,
+          "stop_loss": 77995.3132,
+          "take_profit": 77714.3111,
+          "planned_rr": 4.8,
+          "realized_rr": 1.36,
+          "realized_pnl_usd": 1496.93,
+          "lots": 10.0,
+          "bars_held": 22,
+          "entry_time": "2026-11-02 10:15",
+          "exit_time": "2026-11-02 12:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 56.37,
+          "mae_r_multiple": -0.63,
+          "mfe_ticks": 221.82,
+          "mfe_r_multiple": 2.48,
+          "post_exit_mfe_4h": 4.66
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261104-017",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 78594.8438,
+          "stop_loss": 78182.0294,
+          "take_profit": 79395.4726,
+          "planned_rr": 6.23,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1165.7,
+          "lots": 2.79,
+          "bars_held": 6,
+          "entry_time": "2026-11-04 11:30",
+          "exit_time": "2026-11-04 12:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 425.56,
+          "mae_r_multiple": -1.06,
+          "mfe_ticks": 25.97,
+          "mfe_r_multiple": 0.06,
+          "post_exit_mfe_4h": 0.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261106-018",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 75937.7422,
+          "stop_loss": 76282.7485,
+          "take_profit": 75272.7296,
+          "planned_rr": 3.56,
+          "realized_rr": 1.54,
+          "realized_pnl_usd": 1706.47,
+          "lots": 3.33,
+          "bars_held": 44,
+          "entry_time": "2026-11-06 10:55",
+          "exit_time": "2026-11-06 14:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 318.7,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 753.77,
+          "mfe_r_multiple": 2.27,
+          "post_exit_mfe_4h": 3.52
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261110-019",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 73859.4766,
+          "stop_loss": 74772.2531,
+          "take_profit": 72058.9236,
+          "planned_rr": 2.0,
+          "realized_rr": 2.02,
+          "realized_pnl_usd": 2273.49,
+          "lots": 1.25,
+          "bars_held": 589,
+          "entry_time": "2026-11-10 13:30",
+          "exit_time": "2026-11-12 14:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 871.89,
+          "mae_r_multiple": -0.97,
+          "mfe_ticks": 2185.48,
+          "mfe_r_multiple": 2.43,
+          "post_exit_mfe_4h": 2.98
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-020",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 64449.6992,
+          "stop_loss": 64004.0105,
+          "take_profit": 65316.0766,
+          "planned_rr": 2.68,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1194.33,
+          "lots": 2.65,
+          "bars_held": 22,
+          "entry_time": "2026-11-16 10:20",
+          "exit_time": "2026-11-16 12:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 558.26,
+          "mae_r_multiple": -1.29,
+          "mfe_ticks": 281.31,
+          "mfe_r_multiple": 0.65,
+          "post_exit_mfe_4h": 0.65
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261117-021",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 64304.7617,
+          "stop_loss": 63976.8004,
+          "take_profit": 64935.6843,
+          "planned_rr": 1.26,
+          "realized_rr": 1.82,
+          "realized_pnl_usd": 1029.86,
+          "lots": 1.8,
+          "bars_held": 12,
+          "entry_time": "2026-11-17 11:10",
+          "exit_time": "2026-11-17 12:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 61.26,
+          "mae_r_multiple": -0.19,
+          "mfe_ticks": 651.02,
+          "mfe_r_multiple": 2.06,
+          "post_exit_mfe_4h": 2.52
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261119-022",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 62293.6484,
+          "stop_loss": 62580.9063,
+          "take_profit": 61744.1326,
+          "planned_rr": 2.2,
+          "realized_rr": 1.63,
+          "realized_pnl_usd": 1861.32,
+          "lots": 4.17,
+          "bars_held": 4,
+          "entry_time": "2026-11-19 20:15",
+          "exit_time": "2026-11-19 20:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 606.49,
+          "mfe_r_multiple": 2.21,
+          "post_exit_mfe_4h": 3.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261120-023",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 61844.1484,
+          "stop_loss": 62497.8013,
+          "take_profit": 60561.8426,
+          "planned_rr": 2.0,
+          "realized_rr": 0.59,
+          "realized_pnl_usd": 681.18,
+          "lots": 1.81,
+          "bars_held": 12,
+          "entry_time": "2026-11-20 04:00",
+          "exit_time": "2026-11-20 05:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 513.86,
+          "mfe_r_multiple": 0.8,
+          "post_exit_mfe_4h": 0.8
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "BTCUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "UNGUARDED_BASELINE",
+    "timeframe": "5m",
+    "start_date": "2026-09-25 00:00",
+    "end_date": "2026-11-23 11:28",
+    "starting_balance": 100000.0,
+    "ending_balance": 118432.2,
+    "total_signals": 25,
+    "executed_trades": 24,
+    "winning_trades": 17,
+    "losing_trades": 7,
+    "breakeven_trades": 0,
+    "win_rate_pct": 70.83,
+    "net_pnl_usd": 18432.2,
+    "net_pnl_r": 19.4,
+    "profit_factor": 3.53,
+    "expectancy_r": 0.81,
+    "expectancy_usd": 768.01,
+    "max_drawdown_usd": 1229.64,
+    "max_drawdown_pct": 1.1,
+    "sharpe_ratio": 5.48,
+    "deflated_sharpe_ratio": 1.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.73,
+    "avg_mfe_r": 1.88,
+    "avg_post_exit_mfe_r": 2.86,
+    "trades": [
+      {
+        "trade_id": "TRD-20260925-001",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84110.2266,
+          "stop_loss": 83775.157,
+          "take_profit": 84755.3658,
+          "planned_rr": 1.25,
+          "realized_rr": 0.37,
+          "realized_pnl_usd": 184.73,
+          "lots": 1.55,
+          "bars_held": 1,
+          "entry_time": "2026-09-25 08:10",
+          "exit_time": "2026-09-25 08:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 125.57,
+          "mfe_r_multiple": 0.39,
+          "post_exit_mfe_4h": 2.2
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20260926-002",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84079.3828,
+          "stop_loss": 83841.9253,
+          "take_profit": 84529.2978,
+          "planned_rr": 2.0,
+          "realized_rr": -1.08,
+          "realized_pnl_usd": -1078.94,
+          "lots": 4.45,
+          "bars_held": 4,
+          "entry_time": "2026-09-26 20:25",
+          "exit_time": "2026-09-26 20:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 264.66,
+          "mae_r_multiple": -1.18,
+          "mfe_ticks": 1.01,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 1.4
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260927-003",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84672.2188,
+          "stop_loss": 84998.9547,
+          "take_profit": 84043.747,
+          "planned_rr": 2.0,
+          "realized_rr": 1.82,
+          "realized_pnl_usd": 1808.39,
+          "lots": 3.15,
+          "bars_held": 67,
+          "entry_time": "2026-09-27 19:30",
+          "exit_time": "2026-09-28 01:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 310.85,
+          "mae_r_multiple": -0.99,
+          "mfe_ticks": 752.22,
+          "mfe_r_multiple": 2.39,
+          "post_exit_mfe_4h": 3.83
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260928-004",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83491.2422,
+          "stop_loss": 83544.3339,
+          "take_profit": 83410.0588,
+          "planned_rr": 10.89,
+          "realized_rr": 0.94,
+          "realized_pnl_usd": 944.5,
+          "lots": 10.0,
+          "bars_held": 1,
+          "entry_time": "2026-09-28 19:30",
+          "exit_time": "2026-09-28 19:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 7.91,
+          "mae_r_multiple": -0.19,
+          "mfe_ticks": 320.52,
+          "mfe_r_multiple": 7.9,
+          "post_exit_mfe_4h": 10.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "RUNNER_EXPANSION_TARGET"
+        }
+      },
+      {
+        "trade_id": "TRD-20260930-005",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83220.8203,
+          "stop_loss": 83423.4319,
+          "take_profit": 82840.5971,
+          "planned_rr": 2.0,
+          "realized_rr": -0.84,
+          "realized_pnl_usd": -852.99,
+          "lots": 5.36,
+          "bars_held": 8,
+          "entry_time": "2026-09-30 03:20",
+          "exit_time": "2026-09-30 04:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 170.17,
+          "mae_r_multiple": -0.9,
+          "mfe_ticks": 28.08,
+          "mfe_r_multiple": 0.15,
+          "post_exit_mfe_4h": 0.37
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261004-006",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85326.5,
+          "stop_loss": 85100.8227,
+          "take_profit": 85752.8546,
+          "planned_rr": 2.0,
+          "realized_rr": 2.22,
+          "realized_pnl_usd": 2245.38,
+          "lots": 4.74,
+          "bars_held": 76,
+          "entry_time": "2026-10-04 15:00",
+          "exit_time": "2026-10-04 21:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 158.45,
+          "mae_r_multiple": -0.74,
+          "mfe_ticks": 723.49,
+          "mfe_r_multiple": 3.39,
+          "post_exit_mfe_4h": 6.38
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-007",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85851.5,
+          "stop_loss": 85383.6681,
+          "take_profit": 86762.1638,
+          "planned_rr": 2.0,
+          "realized_rr": 0.54,
+          "realized_pnl_usd": 555.07,
+          "lots": 2.27,
+          "bars_held": 36,
+          "entry_time": "2026-10-05 06:00",
+          "exit_time": "2026-10-05 09:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 81.07,
+          "mae_r_multiple": -0.18,
+          "mfe_ticks": 618.38,
+          "mfe_r_multiple": 1.36,
+          "post_exit_mfe_4h": 1.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-008",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85892.4688,
+          "stop_loss": 86716.244,
+          "take_profit": 84269.9184,
+          "planned_rr": 2.0,
+          "realized_rr": 2.12,
+          "realized_pnl_usd": 2195.92,
+          "lots": 1.28,
+          "bars_held": 457,
+          "entry_time": "2026-10-05 12:30",
+          "exit_time": "2026-10-07 02:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 802.42,
+          "mae_r_multiple": -0.99,
+          "mfe_ticks": 2318.6,
+          "mfe_r_multiple": 2.86,
+          "post_exit_mfe_4h": 2.86
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261010-009",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 82841.9609,
+          "stop_loss": 82684.667,
+          "take_profit": 83131.5487,
+          "planned_rr": 2.0,
+          "realized_rr": 1.83,
+          "realized_pnl_usd": 1936.12,
+          "lots": 7.32,
+          "bars_held": 233,
+          "entry_time": "2026-10-10 11:40",
+          "exit_time": "2026-10-11 07:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 149.95,
+          "mae_r_multiple": -1.04,
+          "mfe_ticks": 295.07,
+          "mfe_r_multiple": 2.04,
+          "post_exit_mfe_4h": 2.04
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261011-010",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83621.6328,
+          "stop_loss": 83397.4163,
+          "take_profit": 84045.0658,
+          "planned_rr": 2.0,
+          "realized_rr": -1.08,
+          "realized_pnl_usd": -1169.0,
+          "lots": 5.1,
+          "bars_held": 33,
+          "entry_time": "2026-10-11 23:05",
+          "exit_time": "2026-10-12 01:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 267.38,
+          "mae_r_multiple": -1.26,
+          "mfe_ticks": 315.71,
+          "mfe_r_multiple": 1.49,
+          "post_exit_mfe_4h": 1.49
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261013-011",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 83217.6328,
+          "stop_loss": 83038.3923,
+          "take_profit": 83551.1138,
+          "planned_rr": 2.0,
+          "realized_rr": 1.83,
+          "realized_pnl_usd": 1949.71,
+          "lots": 6.4,
+          "bars_held": 63,
+          "entry_time": "2026-10-13 19:30",
+          "exit_time": "2026-10-14 00:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 157.2,
+          "mae_r_multiple": -0.94,
+          "mfe_ticks": 412.57,
+          "mfe_r_multiple": 2.47,
+          "post_exit_mfe_4h": 2.47
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261017-012",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81389.7266,
+          "stop_loss": 81600.226,
+          "take_profit": 81004.7278,
+          "planned_rr": 1.32,
+          "realized_rr": 2.28,
+          "realized_pnl_usd": 1242.01,
+          "lots": 2.82,
+          "bars_held": 2,
+          "entry_time": "2026-10-17 21:20",
+          "exit_time": "2026-10-17 21:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 17.99,
+          "mae_r_multiple": -0.09,
+          "mfe_ticks": 489.73,
+          "mfe_r_multiple": 2.54,
+          "post_exit_mfe_4h": 3.48
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261019-013",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 82532.3125,
+          "stop_loss": 82480.2247,
+          "take_profit": 82611.4881,
+          "planned_rr": 6.42,
+          "realized_rr": -0.52,
+          "realized_pnl_usd": -570.88,
+          "lots": 10.0,
+          "bars_held": 4,
+          "entry_time": "2026-10-19 03:00",
+          "exit_time": "2026-10-19 03:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 60.32,
+          "mae_r_multiple": -1.52,
+          "mfe_ticks": 35.77,
+          "mfe_r_multiple": 0.9,
+          "post_exit_mfe_4h": 3.81
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261023-014",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81553.0391,
+          "stop_loss": 81958.5905,
+          "take_profit": 80766.9363,
+          "planned_rr": 2.0,
+          "realized_rr": 1.96,
+          "realized_pnl_usd": 2140.55,
+          "lots": 2.78,
+          "bars_held": 160,
+          "entry_time": "2026-10-23 09:40",
+          "exit_time": "2026-10-23 23:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 398.39,
+          "mae_r_multiple": -1.01,
+          "mfe_ticks": 1097.63,
+          "mfe_r_multiple": 2.79,
+          "post_exit_mfe_4h": 2.91
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261029-015",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 79970.2891,
+          "stop_loss": 79786.1142,
+          "take_profit": 80313.6389,
+          "planned_rr": 2.0,
+          "realized_rr": -1.1,
+          "realized_pnl_usd": -1229.64,
+          "lots": 6.5,
+          "bars_held": 4,
+          "entry_time": "2026-10-29 08:30",
+          "exit_time": "2026-10-29 08:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 224.64,
+          "mae_r_multiple": -1.31,
+          "mfe_ticks": 22.03,
+          "mfe_r_multiple": 0.13,
+          "post_exit_mfe_4h": 1.51
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261029-016",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 80201.0,
+          "stop_loss": 79769.1598,
+          "take_profit": 81039.6804,
+          "planned_rr": 4.01,
+          "realized_rr": 1.26,
+          "realized_pnl_usd": 1388.54,
+          "lots": 2.63,
+          "bars_held": 7,
+          "entry_time": "2026-10-29 13:55",
+          "exit_time": "2026-10-29 14:30"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 48.31,
+          "mae_r_multiple": -0.12,
+          "mfe_ticks": 532.96,
+          "mfe_r_multiple": 1.27,
+          "post_exit_mfe_4h": 3.81
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261102-017",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 77893.3125,
+          "stop_loss": 77995.3132,
+          "take_profit": 77714.3111,
+          "planned_rr": 4.8,
+          "realized_rr": 1.34,
+          "realized_pnl_usd": 1496.93,
+          "lots": 10.0,
+          "bars_held": 22,
+          "entry_time": "2026-11-02 10:15",
+          "exit_time": "2026-11-02 12:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 56.37,
+          "mae_r_multiple": -0.63,
+          "mfe_ticks": 221.82,
+          "mfe_r_multiple": 2.48,
+          "post_exit_mfe_4h": 4.66
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261104-018",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 78594.8438,
+          "stop_loss": 78182.0294,
+          "take_profit": 79395.4726,
+          "planned_rr": 6.23,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1182.41,
+          "lots": 2.83,
+          "bars_held": 6,
+          "entry_time": "2026-11-04 11:30",
+          "exit_time": "2026-11-04 12:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 425.56,
+          "mae_r_multiple": -1.06,
+          "mfe_ticks": 25.97,
+          "mfe_r_multiple": 0.06,
+          "post_exit_mfe_4h": 0.06
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261106-019",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 75937.7422,
+          "stop_loss": 76282.7485,
+          "take_profit": 75272.7296,
+          "planned_rr": 3.56,
+          "realized_rr": 1.54,
+          "realized_pnl_usd": 1726.97,
+          "lots": 3.37,
+          "bars_held": 44,
+          "entry_time": "2026-11-06 10:55",
+          "exit_time": "2026-11-06 14:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 318.7,
+          "mae_r_multiple": -0.96,
+          "mfe_ticks": 753.77,
+          "mfe_r_multiple": 2.27,
+          "post_exit_mfe_4h": 3.52
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261110-020",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 73859.4766,
+          "stop_loss": 74772.2531,
+          "take_profit": 72058.9236,
+          "planned_rr": 2.0,
+          "realized_rr": 2.02,
+          "realized_pnl_usd": 2291.68,
+          "lots": 1.26,
+          "bars_held": 589,
+          "entry_time": "2026-11-10 13:30",
+          "exit_time": "2026-11-12 14:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 871.89,
+          "mae_r_multiple": -0.97,
+          "mfe_ticks": 2185.48,
+          "mfe_r_multiple": 2.43,
+          "post_exit_mfe_4h": 2.98
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-021",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 64449.6992,
+          "stop_loss": 64004.0105,
+          "take_profit": 65316.0766,
+          "planned_rr": 2.68,
+          "realized_rr": -1.04,
+          "realized_pnl_usd": -1207.85,
+          "lots": 2.68,
+          "bars_held": 22,
+          "entry_time": "2026-11-16 10:20",
+          "exit_time": "2026-11-16 12:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 558.26,
+          "mae_r_multiple": -1.29,
+          "mfe_ticks": 281.31,
+          "mfe_r_multiple": 0.65,
+          "post_exit_mfe_4h": 0.65
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261117-022",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "COUNTER_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 64304.7617,
+          "stop_loss": 63976.8004,
+          "take_profit": 64935.6843,
+          "planned_rr": 1.26,
+          "realized_rr": 1.81,
+          "realized_pnl_usd": 1041.31,
+          "lots": 1.82,
+          "bars_held": 12,
+          "entry_time": "2026-11-17 11:10",
+          "exit_time": "2026-11-17 12:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 61.26,
+          "mae_r_multiple": -0.19,
+          "mfe_ticks": 651.02,
+          "mfe_r_multiple": 2.06,
+          "post_exit_mfe_4h": 2.52
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261119-023",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 62293.6484,
+          "stop_loss": 62580.9063,
+          "take_profit": 61744.1326,
+          "planned_rr": 2.2,
+          "realized_rr": 1.63,
+          "realized_pnl_usd": 1883.64,
+          "lots": 4.22,
+          "bars_held": 4,
+          "entry_time": "2026-11-19 20:15",
+          "exit_time": "2026-11-19 20:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 606.49,
+          "mfe_r_multiple": 2.21,
+          "post_exit_mfe_4h": 3.36
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261120-024",
+        "profile": "PROFILE_A",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 61844.1484,
+          "stop_loss": 62497.8013,
+          "take_profit": 60561.8426,
+          "planned_rr": 2.0,
+          "realized_rr": 0.59,
+          "realized_pnl_usd": 692.47,
+          "lots": 1.84,
+          "bars_held": 12,
+          "entry_time": "2026-11-20 04:00",
+          "exit_time": "2026-11-20 05:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": 0.0,
+          "mfe_ticks": 513.86,
+          "mfe_r_multiple": 0.8,
+          "post_exit_mfe_4h": 0.8
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "BTCUSD",
+    "profile": "PROFILE_B",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-09-25 00:00",
+    "end_date": "2026-11-23 11:28",
+    "starting_balance": 100000.0,
+    "ending_balance": 110068.38,
+    "total_signals": 13,
+    "executed_trades": 12,
+    "winning_trades": 7,
+    "losing_trades": 2,
+    "breakeven_trades": 3,
+    "win_rate_pct": 58.33,
+    "net_pnl_usd": 10068.38,
+    "net_pnl_r": 9.97,
+    "profit_factor": 5.29,
+    "expectancy_r": 0.83,
+    "expectancy_usd": 839.03,
+    "max_drawdown_usd": 1185.7,
+    "max_drawdown_pct": 1.08,
+    "sharpe_ratio": 2.37,
+    "deflated_sharpe_ratio": 0.714,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.59,
+    "avg_mfe_r": 1.59,
+    "avg_post_exit_mfe_r": 1.78,
+    "trades": [
+      {
+        "trade_id": "TRD-20260927-001",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84616.75,
+          "stop_loss": 84998.3134,
+          "take_profit": 83878.6232,
+          "planned_rr": 2.21,
+          "realized_rr": -0.03,
+          "realized_pnl_usd": -27.1,
+          "lots": 2.71,
+          "bars_held": 47,
+          "entry_time": "2026-09-27 20:20",
+          "exit_time": "2026-09-28 00:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 131.36,
+          "mae_r_multiple": -0.36,
+          "mfe_ticks": 500.7,
+          "mfe_r_multiple": 1.36,
+          "post_exit_mfe_4h": 2.09
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261001-002",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 84082.3203,
+          "stop_loss": 84391.4765,
+          "take_profit": 83489.0079,
+          "planned_rr": 2.56,
+          "realized_rr": 1.52,
+          "realized_pnl_usd": 1515.97,
+          "lots": 3.37,
+          "bars_held": 53,
+          "entry_time": "2026-10-01 06:35",
+          "exit_time": "2026-10-01 11:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 96.61,
+          "mae_r_multiple": -0.33,
+          "mfe_ticks": 975.29,
+          "mfe_r_multiple": 3.29,
+          "post_exit_mfe_4h": 3.29
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-003",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85851.5,
+          "stop_loss": 85085.9728,
+          "take_profit": 87357.5544,
+          "planned_rr": 2.0,
+          "realized_rr": 0.23,
+          "realized_pnl_usd": 230.79,
+          "lots": 1.35,
+          "bars_held": 48,
+          "entry_time": "2026-10-05 06:00",
+          "exit_time": "2026-10-05 10:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 93.37,
+          "mae_r_multiple": -0.12,
+          "mfe_ticks": 618.38,
+          "mfe_r_multiple": 0.82,
+          "post_exit_mfe_4h": 0.82
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261005-004",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 85334.8828,
+          "stop_loss": 84522.5317,
+          "take_profit": 86934.585,
+          "planned_rr": 2.0,
+          "realized_rr": 0.63,
+          "realized_pnl_usd": 640.38,
+          "lots": 1.27,
+          "bars_held": 321,
+          "entry_time": "2026-10-05 17:15",
+          "exit_time": "2026-10-06 20:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 221.91,
+          "mae_r_multiple": -0.28,
+          "mfe_ticks": 1354.86,
+          "mfe_r_multiple": 1.69,
+          "post_exit_mfe_4h": 1.69
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261020-005",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81765.6016,
+          "stop_loss": 82181.2409,
+          "take_profit": 80959.323,
+          "planned_rr": 2.0,
+          "realized_rr": -0.02,
+          "realized_pnl_usd": -25.4,
+          "lots": 2.54,
+          "bars_held": 34,
+          "entry_time": "2026-10-20 00:00",
+          "exit_time": "2026-10-20 02:50"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 69.0,
+          "mae_r_multiple": -0.17,
+          "mfe_ticks": 668.65,
+          "mfe_r_multiple": 1.66,
+          "post_exit_mfe_4h": 1.66
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261020-006",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81632.8984,
+          "stop_loss": 82188.1294,
+          "take_profit": 80547.4364,
+          "planned_rr": 2.0,
+          "realized_rr": 0.61,
+          "realized_pnl_usd": 628.31,
+          "lots": 1.89,
+          "bars_held": 20,
+          "entry_time": "2026-10-20 06:20",
+          "exit_time": "2026-10-20 08:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 147.65,
+          "mae_r_multiple": -0.27,
+          "mfe_ticks": 350.03,
+          "mfe_r_multiple": 0.64,
+          "post_exit_mfe_4h": 0.67
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261020-007",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 81505.8828,
+          "stop_loss": 81263.1869,
+          "take_profit": 81966.2746,
+          "planned_rr": 2.94,
+          "realized_rr": -1.08,
+          "realized_pnl_usd": -1107.2,
+          "lots": 4.47,
+          "bars_held": 23,
+          "entry_time": "2026-10-20 10:10",
+          "exit_time": "2026-10-20 12:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 255.88,
+          "mae_r_multiple": -1.11,
+          "mfe_ticks": 44.0,
+          "mfe_r_multiple": 0.19,
+          "post_exit_mfe_4h": 0.66
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261021-008",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 82839.2734,
+          "stop_loss": 82519.2141,
+          "take_profit": 83454.392,
+          "planned_rr": 2.0,
+          "realized_rr": 8.53,
+          "realized_pnl_usd": 8692.42,
+          "lots": 3.31,
+          "bars_held": 228,
+          "entry_time": "2026-10-21 05:00",
+          "exit_time": "2026-10-22 00:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 302.71,
+          "mae_r_multiple": -0.98,
+          "mfe_ticks": 2011.72,
+          "mfe_r_multiple": 6.54,
+          "post_exit_mfe_4h": 6.54
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261028-009",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 80721.2969,
+          "stop_loss": 80468.535,
+          "take_profit": 81201.8207,
+          "planned_rr": 4.1,
+          "realized_rr": -1.07,
+          "realized_pnl_usd": -1185.7,
+          "lots": 4.6,
+          "bars_held": 2,
+          "entry_time": "2026-10-28 13:35",
+          "exit_time": "2026-10-28 13:45"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 426.54,
+          "mae_r_multiple": -1.78,
+          "mfe_ticks": 8.07,
+          "mfe_r_multiple": 0.03,
+          "post_exit_mfe_4h": 0.09
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261101-010",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 77774.5469,
+          "stop_loss": 77272.9289,
+          "take_profit": 78752.7829,
+          "planned_rr": 2.0,
+          "realized_rr": 0.45,
+          "realized_pnl_usd": 489.65,
+          "lots": 2.24,
+          "bars_held": 161,
+          "entry_time": "2026-11-01 20:35",
+          "exit_time": "2026-11-02 10:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 251.23,
+          "mae_r_multiple": -0.51,
+          "mfe_ticks": 960.07,
+          "mfe_r_multiple": 1.96,
+          "post_exit_mfe_4h": 1.96
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261103-011",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 77501.2422,
+          "stop_loss": 78134.5594,
+          "take_profit": 76259.6078,
+          "planned_rr": 2.03,
+          "realized_rr": 0.2,
+          "realized_pnl_usd": 214.88,
+          "lots": 1.77,
+          "bars_held": 62,
+          "entry_time": "2026-11-03 18:50",
+          "exit_time": "2026-11-04 00:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 478.07,
+          "mae_r_multiple": -0.77,
+          "mfe_ticks": 211.21,
+          "mfe_r_multiple": 0.34,
+          "post_exit_mfe_4h": 1.29
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261110-012",
+        "profile": "PROFILE_B",
+        "symbol": "BTCUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 73688.5703,
+          "stop_loss": 74753.8227,
+          "take_profit": 71594.0655,
+          "planned_rr": 2.0,
+          "realized_rr": 0.0,
+          "realized_pnl_usd": 1.39,
+          "lots": 1.05,
+          "bars_held": 140,
+          "entry_time": "2026-11-10 22:20",
+          "exit_time": "2026-11-11 10:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 377.78,
+          "mae_r_multiple": -0.36,
+          "mfe_ticks": 568.62,
+          "mfe_r_multiple": 0.54,
+          "post_exit_mfe_4h": 0.54
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "EURUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-08-31 23:00",
+    "end_date": "2026-11-23 11:33",
+    "starting_balance": 100000.0,
+    "ending_balance": 100558.78,
+    "total_signals": 4,
+    "executed_trades": 4,
+    "winning_trades": 2,
+    "losing_trades": 1,
+    "breakeven_trades": 1,
+    "win_rate_pct": 50.0,
+    "net_pnl_usd": 558.78,
+    "net_pnl_r": 0.57,
+    "profit_factor": 1.44,
+    "expectancy_r": 0.14,
+    "expectancy_usd": 139.69,
+    "max_drawdown_usd": 0.0,
+    "max_drawdown_pct": 0.0,
+    "sharpe_ratio": 0.55,
+    "deflated_sharpe_ratio": 0.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.58,
+    "avg_mfe_r": 0.9,
+    "avg_post_exit_mfe_r": 0.97,
+    "trades": [
+      {
+        "trade_id": "TRD-20260911-001",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1601,
+          "stop_loss": 1.1613,
+          "take_profit": 1.1579,
+          "planned_rr": 2.64,
+          "realized_rr": 1.62,
+          "realized_pnl_usd": 1624.18,
+          "lots": 9.09,
+          "bars_held": 43,
+          "entry_time": "2026-09-11 09:00",
+          "exit_time": "2026-09-11 12:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.39,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 2.43,
+          "post_exit_mfe_4h": 2.43
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260915-002",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1544,
+          "stop_loss": 1.1556,
+          "take_profit": 1.1522,
+          "planned_rr": 2.0,
+          "realized_rr": 0.2,
+          "realized_pnl_usd": 207.9,
+          "lots": 9.24,
+          "bars_held": 101,
+          "entry_time": "2026-09-15 14:35",
+          "exit_time": "2026-09-15 23:00"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.66,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.61,
+          "post_exit_mfe_4h": 0.61
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261028-003",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1139,
+          "stop_loss": 1.1138,
+          "take_profit": 1.1139,
+          "planned_rr": 31.24,
+          "realized_rr": -0.0,
+          "realized_pnl_usd": -0.18,
+          "lots": 0.01,
+          "bars_held": 1,
+          "entry_time": "2026-10-28 13:00",
+          "exit_time": "2026-10-28 13:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.33,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.28
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261118-004",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.097,
+          "stop_loss": 1.0978,
+          "take_profit": 1.0956,
+          "planned_rr": 2.0,
+          "realized_rr": -1.25,
+          "realized_pnl_usd": -1273.13,
+          "lots": 14.55,
+          "bars_held": 17,
+          "entry_time": "2026-11-18 08:30",
+          "exit_time": "2026-11-18 09:55"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.93,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.57,
+          "post_exit_mfe_4h": 0.57
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "EURUSD",
+    "profile": "PROFILE_A",
+    "mode_name": "UNGUARDED_BASELINE",
+    "timeframe": "5m",
+    "start_date": "2026-08-31 23:00",
+    "end_date": "2026-11-23 11:33",
+    "starting_balance": 100000.0,
+    "ending_balance": 100631.63,
+    "total_signals": 13,
+    "executed_trades": 13,
+    "winning_trades": 5,
+    "losing_trades": 6,
+    "breakeven_trades": 2,
+    "win_rate_pct": 38.46,
+    "net_pnl_usd": 631.63,
+    "net_pnl_r": 0.76,
+    "profit_factor": 1.08,
+    "expectancy_r": 0.06,
+    "expectancy_usd": 48.59,
+    "max_drawdown_usd": 3305.05,
+    "max_drawdown_pct": 3.14,
+    "sharpe_ratio": 0.29,
+    "deflated_sharpe_ratio": 0.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.38,
+    "avg_mfe_r": 0.86,
+    "avg_post_exit_mfe_r": 1.01,
+    "trades": [
+      {
+        "trade_id": "TRD-20260902-001",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1581,
+          "stop_loss": 1.1586,
+          "take_profit": 1.1573,
+          "planned_rr": 2.0,
+          "realized_rr": -1.44,
+          "realized_pnl_usd": -1437.5,
+          "lots": 25.0,
+          "bars_held": 11,
+          "entry_time": "2026-09-02 01:45",
+          "exit_time": "2026-09-02 02:40"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.53,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.17,
+          "post_exit_mfe_4h": 0.17
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260903-002",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1601,
+          "stop_loss": 1.1585,
+          "take_profit": 1.1631,
+          "planned_rr": 2.0,
+          "realized_rr": 1.88,
+          "realized_pnl_usd": 1854.47,
+          "lots": 6.57,
+          "bars_held": 121,
+          "entry_time": "2026-09-03 03:05",
+          "exit_time": "2026-09-03 13:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.28,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 2.12,
+          "post_exit_mfe_4h": 2.12
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260911-003",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1601,
+          "stop_loss": 1.1613,
+          "take_profit": 1.1579,
+          "planned_rr": 2.64,
+          "realized_rr": 1.62,
+          "realized_pnl_usd": 1631.33,
+          "lots": 9.13,
+          "bars_held": 43,
+          "entry_time": "2026-09-11 09:00",
+          "exit_time": "2026-09-11 12:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.39,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 2.43,
+          "post_exit_mfe_4h": 2.43
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20260917-004",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1477,
+          "stop_loss": 1.1472,
+          "take_profit": 1.1485,
+          "planned_rr": 2.27,
+          "realized_rr": -1.44,
+          "realized_pnl_usd": -1466.83,
+          "lots": 25.51,
+          "bars_held": 4,
+          "entry_time": "2026-09-17 07:50",
+          "exit_time": "2026-09-17 08:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.53,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.37
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20260922-005",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1467,
+          "stop_loss": 1.1468,
+          "take_profit": 1.1467,
+          "planned_rr": 31.17,
+          "realized_rr": -0.0,
+          "realized_pnl_usd": -0.18,
+          "lots": 0.01,
+          "bars_held": 1,
+          "entry_time": "2026-09-22 02:00",
+          "exit_time": "2026-09-22 02:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.23,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.0
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261001-006",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1333,
+          "stop_loss": 1.134,
+          "take_profit": 1.1321,
+          "planned_rr": 2.35,
+          "realized_rr": 1.92,
+          "realized_pnl_usd": 1928.86,
+          "lots": 16.76,
+          "bars_held": 43,
+          "entry_time": "2026-10-01 01:45",
+          "exit_time": "2026-10-01 05:20"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.13,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 1.37,
+          "post_exit_mfe_4h": 2.17
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261011-007",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1201,
+          "stop_loss": 1.1207,
+          "take_profit": 1.1191,
+          "planned_rr": 2.0,
+          "realized_rr": -0.35,
+          "realized_pnl_usd": -358.75,
+          "lots": 20.5,
+          "bars_held": 1,
+          "entry_time": "2026-10-11 23:05",
+          "exit_time": "2026-10-11 23:10"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.23,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.0
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261027-008",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1142,
+          "stop_loss": 1.1157,
+          "take_profit": 1.1114,
+          "planned_rr": 2.0,
+          "realized_rr": 1.02,
+          "realized_pnl_usd": 1040.25,
+          "lots": 7.3,
+          "bars_held": 210,
+          "entry_time": "2026-10-27 16:45",
+          "exit_time": "2026-10-28 10:15"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.23,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 1.77,
+          "post_exit_mfe_4h": 1.77
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "THESIS_INVALIDATION_STRUCTURAL_SHIFT"
+        }
+      },
+      {
+        "trade_id": "TRD-20261028-009",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "NEW_YORK",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1139,
+          "stop_loss": 1.1138,
+          "take_profit": 1.1139,
+          "planned_rr": 31.24,
+          "realized_rr": -0.0,
+          "realized_pnl_usd": -0.18,
+          "lots": 0.01,
+          "bars_held": 1,
+          "entry_time": "2026-10-28 13:00",
+          "exit_time": "2026-10-28 13:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.33,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.28
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261105-010",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1259,
+          "stop_loss": 1.1271,
+          "take_profit": 1.1237,
+          "planned_rr": 2.0,
+          "realized_rr": 1.96,
+          "realized_pnl_usd": 2019.2,
+          "lots": 9.38,
+          "bars_held": 33,
+          "entry_time": "2026-11-05 07:10",
+          "exit_time": "2026-11-05 09:55"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.2,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 2.43,
+          "post_exit_mfe_4h": 2.8
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      },
+      {
+        "trade_id": "TRD-20261113-011",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "LONG",
+        "telemetry_tags": {
+          "htf_bias": "BULLISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "DEMAND_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1065,
+          "stop_loss": 1.1061,
+          "take_profit": 1.1071,
+          "planned_rr": 2.95,
+          "realized_rr": -1.58,
+          "realized_pnl_usd": -1665.83,
+          "lots": 35.07,
+          "bars_held": 2,
+          "entry_time": "2026-11-13 02:55",
+          "exit_time": "2026-11-13 03:05"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.43,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.0,
+          "post_exit_mfe_4h": 0.17
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261116-012",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1023,
+          "stop_loss": 1.1027,
+          "take_profit": 1.1017,
+          "planned_rr": 2.36,
+          "realized_rr": -1.58,
+          "realized_pnl_usd": -1639.23,
+          "lots": 34.51,
+          "bars_held": 2,
+          "entry_time": "2026-11-16 01:15",
+          "exit_time": "2026-11-16 01:25"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.53,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.27,
+          "post_exit_mfe_4h": 0.27
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      },
+      {
+        "trade_id": "TRD-20261118-013",
+        "profile": "PROFILE_A",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "LONDON",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.097,
+          "stop_loss": 1.0978,
+          "take_profit": 1.0956,
+          "planned_rr": 2.0,
+          "realized_rr": -1.25,
+          "realized_pnl_usd": -1274.0,
+          "lots": 14.56,
+          "bars_held": 17,
+          "entry_time": "2026-11-18 08:30",
+          "exit_time": "2026-11-18 09:55"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.93,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 0.57,
+          "post_exit_mfe_4h": 0.57
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "INITIAL_STOP_LOSS"
+        }
+      }
+    ]
+  },
+  {
+    "symbol": "EURUSD",
+    "profile": "PROFILE_B",
+    "mode_name": "GUARDED",
+    "timeframe": "5m",
+    "start_date": "2026-08-31 23:00",
+    "end_date": "2026-11-23 11:33",
+    "starting_balance": 100000.0,
+    "ending_balance": 99941.2,
+    "total_signals": 2,
+    "executed_trades": 1,
+    "winning_trades": 0,
+    "losing_trades": 1,
+    "breakeven_trades": 0,
+    "win_rate_pct": 0.0,
+    "net_pnl_usd": -58.8,
+    "net_pnl_r": -0.06,
+    "profit_factor": 0.0,
+    "expectancy_r": -0.06,
+    "expectancy_usd": -58.8,
+    "max_drawdown_usd": 58.8,
+    "max_drawdown_pct": 0.06,
+    "sharpe_ratio": -1.97,
+    "deflated_sharpe_ratio": 0.0,
+    "circuit_breaker_trips": 0,
+    "profit_lock_trips": 0,
+    "guardrail_rejections": 0,
+    "avg_mae_r": -0.07,
+    "avg_mfe_r": 1.1,
+    "avg_post_exit_mfe_r": 1.1,
+    "trades": [
+      {
+        "trade_id": "TRD-20260915-001",
+        "profile": "PROFILE_B",
+        "symbol": "EURUSD",
+        "direction": "SHORT",
+        "telemetry_tags": {
+          "htf_bias": "BEARISH",
+          "mtf_alignment": "WITH_TREND",
+          "poi_type": "SUPPLY_ORDER_BLOCK",
+          "liquidity_swept": "CONFIRMED_SWEEP",
+          "session": "OFF_SESSION",
+          "news_proximity_mins": 999
+        },
+        "execution_metrics": {
+          "entry_price": 1.1549,
+          "stop_loss": 1.1567,
+          "take_profit": 1.1515,
+          "planned_rr": 2.0,
+          "realized_rr": -0.06,
+          "realized_pnl_usd": -58.8,
+          "lots": 5.88,
+          "bars_held": 151,
+          "entry_time": "2026-09-15 00:00",
+          "exit_time": "2026-09-15 12:35"
+        },
+        "excursion_analytics": {
+          "mae_ticks": 0.0,
+          "mae_r_multiple": -0.07,
+          "mfe_ticks": 0.0,
+          "mfe_r_multiple": 1.1,
+          "post_exit_mfe_4h": 1.1
+        },
+        "audit_log": {
+          "manual_override": false,
+          "guardrail_violations_flagged": 0,
+          "exit_reason": "BREAKEVEN_STOP"
+        }
+      }
+    ]
+  }
+]

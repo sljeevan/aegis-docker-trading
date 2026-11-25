@@ -63,6 +63,7 @@ def main():
     tuning_group = parser.add_argument_group("Tuning Overrides (In-Memory Only)")
     tuning_group.add_argument("--tune-risk-pct", type=float, default=None, help="Override risk percentage (e.g. 0.40)")
     tuning_group.add_argument("--tune-fixed-risk", type=float, default=None, help="Override flat dollar risk (e.g. 75.44)")
+    tuning_group.add_argument("--starting-capital", "--starting-balance", dest="starting_balance", type=float, default=None, help="Override starting balance/capital (e.g. 3000.0)")
     tuning_group.add_argument("--tune-rr", type=float, default=None, help="Override min R:R target")
     tuning_group.add_argument("--tune-scale-out-r", type=float, default=None, help="Override scale-out R target (e.g. 1.25)")
     tuning_group.add_argument("--tune-runner-t2", type=float, default=None, help="Override runner Target 2 multiplier (e.g. 3.0)")
@@ -83,6 +84,8 @@ def main():
         overrides["symbols"] = args.symbols
     if args.tune_risk_pct is not None:
         overrides["risk_pct"] = args.tune_risk_pct
+    if args.starting_balance is not None:
+        overrides["starting_balance"] = args.starting_balance
     if args.tune_fixed_risk is not None:
         overrides["fixed_risk_usd"] = args.tune_fixed_risk
     if args.tune_rr is not None:

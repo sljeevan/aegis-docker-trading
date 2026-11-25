@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional
 from gold_trader.config import config
 
 
-_USER_AGENT = "gold-trader-mcp/1.0 (Institutional Quantitative Gold Engine)"
+_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 _YF_BASE_URL = "https://query1.finance.yahoo.com/v8/finance/chart"
 
 
@@ -139,7 +139,8 @@ def fetch_gold_candles(
         with urllib.request.urlopen(req, timeout=12) as response:
             raw = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
-        raise RuntimeError(f"Failed to fetch market data for '{symbol}' ({yf_symbol}): {exc}") from exc
+        err_body = exc.read().decode("utf-8") if hasattr(exc, "read") else ""
+        raise RuntimeError(f"Failed to fetch market data for '{symbol}' ({yf_symbol}) url={url}: {exc} body={err_body}") from exc
 
     chart_data = raw.get("chart", {})
     results = chart_data.get("result")

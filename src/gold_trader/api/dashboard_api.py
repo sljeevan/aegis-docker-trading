@@ -17,8 +17,14 @@ import os
 import sqlite3
 import time
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Set
+
+try:
+    from zoneinfo import ZoneInfo
+    BROKER_TZ = ZoneInfo("Europe/Athens")
+except Exception:
+    BROKER_TZ = timezone(timedelta(hours=2))
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -349,7 +355,7 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
     today_realized_by_model_sym = defaultdict(float)
     all_trades: List[Dict[str, Any]] = []
 
-    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today_broker = datetime.now(BROKER_TZ).strftime("%Y-%m-%d")
 
     for m_id, mcfg in MODEL_CONFIGS.items():
         for sym, path in mcfg["dbs"].items():
@@ -372,17 +378,28 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
                     ts, ticket, symbol, action, lots, status, entry, exit_p, pnl_val, comment, close_t, sl_val, tp1_val, tp2_val, rr_val = r
                     pnl = float(pnl_val or 0.0)
                     t_str = close_t or ts
+                    dt_str = None
+                    m_str = None
 
                     if t_str and status == "CLOSED":
-                        dt_str = t_str[:10]
-                        m_str = t_str[:7] + "-01"
+                        try:
+                            dt_val = datetime.fromisoformat(t_str.replace("Z", "+00:00"))
+                            if dt_val.tzinfo is None:
+                                dt_val = dt_val.replace(tzinfo=timezone.utc)
+                            dt_broker = dt_val.astimezone(BROKER_TZ)
+                            dt_str = dt_broker.strftime("%Y-%m-%d")
+                            m_str = dt_broker.strftime("%Y-%m") + "-01"
+                        except Exception:
+                            dt_str = t_str[:10]
+                            m_str = t_str[:7] + "-01"
+
                         monthly_pnl_all[m_str] += pnl
                         monthly_pnl_by_model[m_id][m_str] += pnl
 
                         daily_pnl_all[dt_str] += pnl
                         daily_pnl_by_model[m_id][dt_str] += pnl
 
-                        if dt_str == today_utc:
+                        if dt_str == today_broker:
                             today_realized_by_sym[symbol] += pnl
                             today_realized_by_model_sym[(m_id, symbol)] += pnl
 
@@ -392,9 +409,15 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
                     elif "FlatRisk" in (comment or ""):
                         strat_desc = "1H Donchian 10 Touch ($75.44)"
 
+                    close_time_formatted = close_t[:19].replace("T", " ") if close_t else ""
+                    open_time_formatted = ts[:19].replace("T", " ") if ts else ""
+
                     all_trades.append(
                         {
-                            "time": ts[:19].replace("T", " ") if ts else "",
+                            "time": open_time_formatted,
+                            "close_time": close_time_formatted or open_time_formatted,
+                            "close_date": dt_str if (status == "CLOSED" and dt_str) else None,
+                            "date": dt_str if (status == "CLOSED" and dt_str) else (open_time_formatted[:10] if open_time_formatted else ""),
                             "ticket": str(ticket or ""),
                             "asset": symbol,
                             "side": action,
@@ -421,7 +444,7 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
             except Exception as exc:
                 logger.warning(f"Error querying {m_id} {path}: {exc}")
 
-    all_trades.sort(key=lambda x: x["time"], reverse=True)
+    all_trades.sort(key=lambda x: x.get("close_time") or x["time"], reverse=True)
 
     # Format monthly lists
     monthly_all_list = [{"month": m, "pnl": round(val, 2)} for m, val in sorted(monthly_pnl_all.items())]
@@ -444,7 +467,7 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
     # Treasury Model 2 Watermark calculations
     current_month_prefix = datetime.now(timezone.utc).strftime("%Y-%m")
     m2_closed_trades = [t for t in all_trades if t["model_id"] == "model_2" and t["status"] == "CLOSED"]
-    m2_month_closed = [t for t in m2_closed_trades if t["time"].startswith(current_month_prefix)]
+    m2_month_closed = [t for t in m2_closed_trades if (t.get("close_date") or t.get("date") or t["time"]).startswith(current_month_prefix)]
     m2_cur_month_pnl = sum(t["pnl"] for t in m2_month_closed)
     m2_total_realized = sum(t["pnl"] for t in m2_closed_trades)
 
@@ -504,6 +527,8 @@ def fetch_historic_and_pnl_data(m2_account: Optional[Dict[str, Any]] = None) -> 
         "today_realized_by_sym": today_realized_by_sym,
         "today_realized_by_model_sym": today_realized_by_model_sym,
         "treasury_model_2": treasury_m2,
+        "daily_pnl": [{"date": d, "pnl": round(val, 2)} for d, val in sorted(daily_pnl_all.items())],
+        "today_broker": today_broker,
     }
 
 
@@ -957,6 +982,8 @@ def get_dashboard_overview():
         "monthly_by_model": history_data["monthly_by_model"],
         "overall_by_model": history_data["overall_by_model"],
         "trades": history_data["trades"],
+        "daily_pnl": history_data.get("daily_pnl", []),
+        "today": history_data.get("today_broker", datetime.now(BROKER_TZ).strftime("%Y-%m-%d")),
         "treasury_model_2": history_data["treasury_model_2"],
         "account": acc1,
         "account_model_1": acc1,

@@ -294,6 +294,182 @@ def render_pnl_charts(monthly_df, overall_df, chart_range, title_suffix):
             st.info("No cumulative P&L history for this model.")
 
 
+def render_pnl_calendar_streamlit(df_trades, key_prefix="cal"):
+    st.subheader("📅 Daily Trading P&L Calendar")
+    if df_trades.empty or "pnl" not in df_trades.columns:
+        st.info("No trade data available for calendar.")
+        return
+
+    closed = df_trades[df_trades["status"] == "CLOSED"].copy() if "status" in df_trades.columns else df_trades.copy()
+    if closed.empty:
+        st.info("No closed trades recorded yet.")
+        return
+
+    # Extract accounting date string: prioritize broker close date/time
+    if "close_date" in closed.columns and not closed["close_date"].isna().all():
+        closed["date_str"] = closed["close_date"].astype(str).str.slice(0, 10)
+    elif "close_time" in closed.columns and not closed["close_time"].isna().all():
+        closed["date_str"] = closed["close_time"].astype(str).str.slice(0, 10)
+    elif "date" in closed.columns and not closed["date"].isna().all():
+        closed["date_str"] = closed["date"].astype(str).str.slice(0, 10)
+    elif "time" in closed.columns:
+        closed["date_str"] = closed["time"].astype(str).str.slice(0, 10)
+    else:
+        st.info("No timestamp available.")
+        return
+
+    # Current date data is excluded: active session populates next day once session closes
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    closed = closed[closed["date_str"] < today_str].copy()
+
+    # Group by date
+    daily_stats = {}
+    for date_str, group in closed.groupby("date_str"):
+        pnl_sum = float(group["pnl"].astype(float).sum())
+        trades_count = len(group)
+        wins = int((group["pnl"].astype(float) > 0).sum())
+        losses = int((group["pnl"].astype(float) < 0).sum())
+        gross_profit = float(group[group["pnl"].astype(float) > 0]["pnl"].astype(float).sum())
+        gross_loss = abs(float(group[group["pnl"].astype(float) < 0]["pnl"].astype(float).sum()))
+
+        # Per asset breakdown
+        assets_pnl = {}
+        if "asset" in group.columns:
+            for asset, a_group in group.groupby("asset"):
+                assets_pnl[asset] = float(a_group["pnl"].astype(float).sum())
+
+        daily_stats[date_str] = {
+            "net_pnl": pnl_sum,
+            "trades": trades_count,
+            "wins": wins,
+            "losses": losses,
+            "gross_profit": gross_profit,
+            "gross_loss": gross_loss,
+            "by_asset": assets_pnl
+        }
+
+    # Month selection
+    available_months = sorted(list(set(d[:7] for d in daily_stats.keys())), reverse=True)
+    if not available_months:
+        available_months = [datetime.now().strftime("%Y-%m")]
+
+    c_sel, c_leg = st.columns([1, 2])
+    with c_sel:
+        selected_m = st.selectbox("Select Month", available_months, index=0, key=f"{key_prefix}_month_sel")
+    with c_leg:
+        st.markdown("""
+        <div style="display: flex; gap: 16px; align-items: center; justify-content: flex-end; padding-top: 28px; font-size: 0.8rem;">
+            <span><span style="color: #22c55e; font-weight: bold;">🟢 Green</span> = Profitable Day</span>
+            <span><span style="color: #ef4444; font-weight: bold;">🔴 Red</span> = Loss Day</span>
+            <span style="color: #94a3b8;">(Hover over any day for P&L breakdown)</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    y, m = map(int, selected_m.split("-"))
+    # Filter stats for month
+    m_stats = {d: s for d, s in daily_stats.items() if d.startswith(selected_m)}
+    m_pnl = sum(s["net_pnl"] for s in m_stats.values())
+    m_green = sum(1 for s in m_stats.values() if s["net_pnl"] > 0)
+    m_red = sum(1 for s in m_stats.values() if s["net_pnl"] < 0)
+    m_trades = sum(s["trades"] for s in m_stats.values())
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Month Net P&L", f"{m_pnl:+,.2f} USD")
+    k2.metric("Active Sessions", f"{len(m_stats)} Days")
+    k3.metric("Green / Red Days", f"{m_green}G / {m_red}R", delta=f"{((m_green/max(1, len(m_stats)))*100):.1f}% WR" if m_stats else None)
+    k4.metric("Month Closed Trades", f"{m_trades} Deals")
+
+    # Calendar Grid (Mon to Sun)
+    import calendar
+    cal = calendar.monthcalendar(y, m)
+
+    st.markdown("""
+    <style>
+    .cal-header { font-weight: 700; text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 6px; }
+    .cal-day-cell { border-radius: 8px; padding: 8px; min-height: 85px; position: relative; transition: all 0.2s; cursor: pointer; }
+    .cal-day-profit { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4); color: #22c55e; }
+    .cal-day-profit:hover { background: rgba(34, 197, 94, 0.22); border-color: #22c55e; }
+    .cal-day-loss { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; }
+    .cal-day-loss:hover { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; }
+    .cal-day-empty { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); color: #64748b; }
+    .cal-day-pad { background: transparent; border: 1px dashed rgba(255, 255, 255, 0.03); opacity: 0.3; }
+    </style>
+    """, unsafe_allow_html=True)
+
+    weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+    cols = st.columns(7)
+    for i, w in enumerate(weekdays):
+        cols[i].markdown(f"<div class='cal-header'>{w}</div>", unsafe_allow_html=True)
+
+    for week in cal:
+        row_cols = st.columns(7)
+        for i, day in enumerate(week):
+            with row_cols[i]:
+                if day == 0:
+                    st.markdown("<div class='cal-day-cell cal-day-pad'></div>", unsafe_allow_html=True)
+                else:
+                    d_str = f"{y:04d}-{m:02d}-{day:02d}"
+                    stat = daily_stats.get(d_str)
+                    if stat:
+                        pnl = stat["net_pnl"]
+                        is_pos = pnl >= 0
+                        cls = "cal-day-profit" if is_pos else "cal-day-loss"
+                        sign = "+" if is_pos else ""
+                        pnl_str = f"{sign}${abs(pnl):,.2f}"
+                        asset_breakdown = " | ".join([f"{k}: ${v:+,.2f}" for k, v in stat["by_asset"].items()])
+                        tooltip = (
+                            f"Date: {d_str}&#10;"
+                            f"Daily Trading P&L: {pnl_str}&#10;"
+                            f"Status: {'PROFITABLE (Green)' if is_pos else 'LOSS (Red)'}&#10;"
+                            f"Trades: {stat['trades']} ({stat['wins']}W / {stat['losses']}L)&#10;"
+                            f"Gross Profit: +${stat['gross_profit']:,.2f}&#10;"
+                            f"Gross Loss: -${stat['gross_loss']:,.2f}&#10;"
+                            f"Assets: {asset_breakdown}"
+                        )
+                        st.markdown(f"""
+                        <div class='cal-day-cell {cls}' title='{tooltip}'>
+                            <div style='display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700;'>
+                                <span>{day}</span>
+                                <span style='font-size: 0.65rem; opacity: 0.85;'>{stat['trades']}t</span>
+                            </div>
+                            <div style='text-align: center; font-weight: 800; font-size: 0.85rem; margin-top: 6px;'>
+                                {pnl_str}
+                            </div>
+                            <div style='font-size: 0.65rem; text-align: right; margin-top: 4px; opacity: 0.8;'>
+                                {stat['wins']}W/{stat['losses']}L
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                    elif d_str == today_str:
+                        tooltip = f"Date: {d_str} (TODAY)&#10;Status: Current trading session in progress.&#10;Notice: Daily P&L will be populated next day once the session closes."
+                        st.markdown(f"""
+                        <div class='cal-day-cell cal-day-empty' style='border: 1px dashed #3b82f6; background: rgba(59, 130, 246, 0.08);' title='{tooltip}'>
+                            <div style='display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #3b82f6;'>
+                                <span>{day}</span>
+                                <span style='font-size: 0.65rem; background: #2563eb; color: #fff; padding: 1px 4px; border-radius: 4px;'>TODAY</span>
+                            </div>
+                            <div style='text-align: center; color: #60a5fa; font-size: 0.72rem; margin-top: 8px; font-weight: 600;'>Session Active</div>
+                            <div style='font-size: 0.65rem; color: #94a3b8; text-align: center; margin-top: 2px;'>Pending Close</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                    elif d_str > today_str:
+                        tooltip = f"Date: {d_str}&#10;Upcoming session."
+                        st.markdown(f"""
+                        <div class='cal-day-cell cal-day-empty' style='opacity: 0.4;' title='{tooltip}'>
+                            <div style='font-size: 0.75rem; font-weight: 600; color: #475569;'>{day}</div>
+                            <div style='text-align: center; color: #334155; font-size: 0.75rem; margin-top: 10px;'>—</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                    else:
+                        tooltip = f"Date: {d_str}&#10;No trades executed on this day."
+                        st.markdown(f"""
+                        <div class='cal-day-cell cal-day-empty' title='{tooltip}'>
+                            <div style='font-size: 0.75rem; font-weight: 600; color: #475569;'>{day}</div>
+                            <div style='text-align: center; color: #334155; font-size: 0.75rem; margin-top: 10px;'>—</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+
+
 def render_trades_table(df_trades, key_prefix):
     st.subheader("Trade Activity (Fills & Executions)")
     if not df_trades.empty:
@@ -414,10 +590,17 @@ with tab_m1:
         render_asset_card(col, a)
 
     st.divider()
-    render_pnl_charts(m1_monthly_df, m1_overall_df, chart_range, "Model 1 Baseline")
-
-    st.divider()
-    render_trades_table(m1_trades, "m1")
+    m1_cal, m1_charts, m1_blotter = st.tabs([
+        "📅 Daily Trading P&L Calendar",
+        "📈 Performance Area & Bar Charts",
+        "📋 Model 1 Trade Blotter"
+    ])
+    with m1_cal:
+        render_pnl_calendar_streamlit(m1_trades, "m1")
+    with m1_charts:
+        render_pnl_charts(m1_monthly_df, m1_overall_df, chart_range, "Model 1 Baseline")
+    with m1_blotter:
+        render_trades_table(m1_trades, "m1")
 
 
 # ------------------------------------------------------------------------------
@@ -455,10 +638,17 @@ with tab_m2:
         render_asset_card(col, a)
 
     st.divider()
-    render_pnl_charts(m2_monthly_df, m2_overall_df, chart_range, "Model 2 Profile A Yield")
-
-    st.divider()
-    render_trades_table(m2_trades, "m2")
+    m2_cal, m2_charts, m2_blotter = st.tabs([
+        "📅 Daily Trading P&L Calendar",
+        "📈 Performance Area & Bar Charts",
+        "📋 Model 2 Trade Blotter"
+    ])
+    with m2_cal:
+        render_pnl_calendar_streamlit(m2_trades, "m2")
+    with m2_charts:
+        render_pnl_charts(m2_monthly_df, m2_overall_df, chart_range, "Model 2 Profile A Yield")
+    with m2_blotter:
+        render_trades_table(m2_trades, "m2")
 
 
 # ------------------------------------------------------------------------------
@@ -503,10 +693,17 @@ with tab_all:
         st.write(f"- **Open Positions:** {m2_in_trade} / {len(m2_assets)}")
 
     st.divider()
-    render_pnl_charts(monthly_all, overall_all, chart_range, "Consolidated Portfolio")
-
-    st.divider()
-    render_trades_table(all_trades, "all")
+    sub_cal, sub_charts, sub_blotter = st.tabs([
+        "📅 Daily Trading P&L Calendar",
+        "📈 Performance Area & Bar Charts",
+        "📋 Historical Trade Blotter"
+    ])
+    with sub_cal:
+        render_pnl_calendar_streamlit(all_trades, "all")
+    with sub_charts:
+        render_pnl_charts(monthly_all, overall_all, chart_range, "Consolidated Portfolio")
+    with sub_blotter:
+        render_trades_table(all_trades, "all")
 
 
 # ------------------------------------------------------------------------------
