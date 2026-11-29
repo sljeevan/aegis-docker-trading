@@ -283,6 +283,116 @@ def calc_adx(
     return {"adx": adx_res, "plus_di": plus_di_res, "minus_di": minus_di_res}
 
 
+def calc_choppiness_index(
+    highs: List[float], lows: List[float], closes: List[float], period: int = 24
+) -> List[Optional[float]]:
+    """
+    Choppiness Index (0-100): rises early when candles overlap inside a range.
+    Values >= 50 indicate sideways/consolidating markets; lower values indicate directional trends.
+    """
+    n = len(closes)
+    result: List[Optional[float]] = [None] * n
+    if n <= period or period <= 1:
+        return result
+
+    trs = [0.0] * n
+    for i in range(1, n):
+        trs[i] = max(
+            highs[i] - lows[i],
+            abs(highs[i] - closes[i - 1]),
+            abs(lows[i] - closes[i - 1]),
+        )
+
+    denom_log = math.log10(float(period))
+    for i in range(period, n):
+        tr_sum = sum(trs[i - period + 1 : i + 1])
+        hi = max(highs[i - period + 1 : i + 1])
+        lo = min(lows[i - period + 1 : i + 1])
+        rng = hi - lo
+        if rng > 0.0 and tr_sum > 0.0:
+            val = 100.0 * math.log10(tr_sum / rng) / denom_log
+            result[i] = max(0.0, min(100.0, val))
+        else:
+            result[i] = 100.0
+    return result
+
+
+def calc_efficiency_ratio(closes: List[float], period: int = 14) -> List[Optional[float]]:
+    """
+    Kaufman Efficiency Ratio (0.0-1.0): net price displacement divided by total path length.
+    Low values indicate noisy sideways chop; high values indicate clean directional trends.
+    """
+    n = len(closes)
+    result: List[Optional[float]] = [None] * n
+    if n <= period or period <= 0:
+        return result
+
+    for i in range(period, n):
+        net = abs(closes[i] - closes[i - period])
+        tot = sum(abs(closes[k] - closes[k - 1]) for k in range(i - period + 1, i + 1))
+        result[i] = (net / tot) if tot > 0.0 else 0.0
+    return result
+
+
+def detect_market_regime(
+    candles: List[Dict[str, Any]],
+    chop_period: int = 24,
+    chop_threshold: float = 50.0,
+    adx_period: int = 14,
+    adx_threshold: float = 23.0,
+    use_closed_bar: bool = True,
+) -> Dict[str, Any]:
+    """
+    Classify the market regime as SIDEWAYS or TRENDING using strictly completed prior closed bars.
+    A market is flagged SIDEWAYS when Choppiness Index >= chop_threshold or ADX < adx_threshold.
+    """
+    if not candles or len(candles) < max(chop_period + 2, adx_period * 2 + 2):
+        return {
+            "regime": "SIDEWAYS",
+            "is_sideways": True,
+            "chop": None,
+            "adx": None,
+            "er": None,
+            "reason": "Insufficient candles for regime detection (failing safe to SIDEWAYS)",
+        }
+
+    highs = [float(c["high"]) for c in candles]
+    lows = [float(c["low"]) for c in candles]
+    closes = [float(c["close"]) for c in candles]
+
+    chop_series = calc_choppiness_index(highs, lows, closes, period=chop_period)
+    adx_series = calc_adx(highs, lows, closes, period=adx_period).get("adx", [])
+    er_series = calc_efficiency_ratio(closes, period=14)
+
+    idx = -2 if (use_closed_bar and len(candles) >= 2) else -1
+    chop_val = chop_series[idx]
+    adx_val = adx_series[idx] if idx < len(adx_series) or abs(idx) <= len(adx_series) else None
+    er_val = er_series[idx]
+
+    chop_sideways = (chop_val is not None) and (chop_val >= chop_threshold)
+    adx_sideways = (adx_val is not None) and (adx_val < adx_threshold)
+    is_sideways = bool(chop_sideways or adx_sideways)
+
+    reasons = []
+    if chop_sideways:
+        reasons.append(f"CHOP({chop_period})={chop_val:.1f}>={chop_threshold:.1f}")
+    if adx_sideways:
+        reasons.append(f"ADX({adx_period})={adx_val:.1f}<{adx_threshold:.1f}")
+    if not reasons:
+        c_str = f"{chop_val:.1f}" if chop_val is not None else "N/A"
+        a_str = f"{adx_val:.1f}" if adx_val is not None else "N/A"
+        reasons.append(f"CHOP({chop_period})={c_str}<{chop_threshold:.1f} & ADX={a_str}>={adx_threshold:.1f}")
+
+    return {
+        "regime": "SIDEWAYS" if is_sideways else "TRENDING",
+        "is_sideways": is_sideways,
+        "chop": round(chop_val, 2) if chop_val is not None else None,
+        "adx": round(adx_val, 2) if adx_val is not None else None,
+        "er": round(er_val, 3) if er_val is not None else None,
+        "reason": "; ".join(reasons),
+    }
+
+
 def extract_all_indicators(candles: List[Dict]) -> Dict[str, Any]:
     """Compute the full suite of indicators on a candle series."""
     if not candles:

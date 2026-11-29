@@ -69,6 +69,8 @@ def main():
     tuning_group.add_argument("--tune-runner-t2", type=float, default=None, help="Override runner Target 2 multiplier (e.g. 3.0)")
     tuning_group.add_argument("--tune-trail-buffer", type=float, default=None, help="Override runner trailing stop buffer")
     tuning_group.add_argument("--tune-ml-filter", type=str, choices=["true", "false"], default=None, help="Override ML filter activation")
+    tuning_group.add_argument("--tune-crypto-ml-filter", type=str, choices=["true", "false"], default=None, help="Override Crypto-only ML filter activation")
+    tuning_group.add_argument("--tune-regime-adaptive-ml", type=str, choices=["true", "false"], default=None, help="Override Regime-Adaptive ML gating")
 
     args = parser.parse_args()
 
@@ -98,6 +100,10 @@ def main():
         overrides["runner_trail_buffer"] = args.tune_trail_buffer
     if args.tune_ml_filter is not None:
         overrides["enable_ml_filter"] = args.tune_ml_filter == "true"
+    if args.tune_crypto_ml_filter is not None:
+        overrides["crypto_enable_ml_filter"] = args.tune_crypto_ml_filter == "true"
+    if args.tune_regime_adaptive_ml is not None:
+        overrides["regime_adaptive_ml"] = args.tune_regime_adaptive_ml == "true"
 
     print("=" * 90)
     print(f"🚀 AEGIS ALPHA — ACCOUNT BACKTEST ENGINE: {args.profile.upper()}")

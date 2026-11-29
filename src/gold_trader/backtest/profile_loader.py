@@ -34,6 +34,12 @@ class AccountProfile:
     allow_runner_compounding: bool = True
     require_slope_alignment: bool = True
     enable_ml_filter: bool = False
+    crypto_enable_ml_filter: bool = False
+    regime_adaptive_ml: bool = False
+    regime_chop_threshold: float = 50.0
+    regime_adx_threshold: Optional[float] = None
+    crypto_trending_ml_min_prob: float = 0.45
+    gold_trending_ml_min_prob: Optional[float] = None
     ml_threshold: float = 0.50
     enable_session_filter: bool = True
     max_daily_trades: int = 6
@@ -261,6 +267,20 @@ def load_profile(
             base_data["require_slope_alignment"] = env_vars["REQUIRE_SLOPE_ALIGNMENT"].lower() == "true"
         if "ENABLE_ML_FILTER" in env_vars:
             base_data["enable_ml_filter"] = env_vars["ENABLE_ML_FILTER"].lower() == "true"
+        if "CRYPTO_ENABLE_ML_FILTER" in env_vars:
+            base_data["crypto_enable_ml_filter"] = env_vars["CRYPTO_ENABLE_ML_FILTER"].lower() == "true"
+        if "REGIME_ADAPTIVE_ML" in env_vars:
+            base_data["regime_adaptive_ml"] = env_vars["REGIME_ADAPTIVE_ML"].lower() == "true"
+        if "REGIME_CHOP_THRESHOLD" in env_vars:
+            base_data["regime_chop_threshold"] = float(env_vars["REGIME_CHOP_THRESHOLD"])
+        if "REGIME_ADX_THRESHOLD" in env_vars and env_vars["REGIME_ADX_THRESHOLD"].strip():
+            base_data["regime_adx_threshold"] = float(env_vars["REGIME_ADX_THRESHOLD"])
+        if "ML_MIN_PROB" in env_vars:
+            base_data["ml_threshold"] = float(env_vars["ML_MIN_PROB"])
+        if "CRYPTO_TRENDING_ML_MIN_PROB" in env_vars:
+            base_data["crypto_trending_ml_min_prob"] = float(env_vars["CRYPTO_TRENDING_ML_MIN_PROB"])
+        if "GOLD_TRENDING_ML_MIN_PROB" in env_vars and env_vars["GOLD_TRENDING_ML_MIN_PROB"].strip():
+            base_data["gold_trending_ml_min_prob"] = float(env_vars["GOLD_TRENDING_ML_MIN_PROB"])
         if "ENABLE_SESSION_FILTER" in env_vars:
             base_data["enable_session_filter"] = env_vars["ENABLE_SESSION_FILTER"].lower() == "true"
         if "ENABLE_NEWS_GUARD" in env_vars:

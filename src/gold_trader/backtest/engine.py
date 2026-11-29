@@ -28,6 +28,7 @@ from gold_trader.core.data_feed import fetch_gold_candles
 from gold_trader.core.indicators import (
     calc_adx,
     calc_atr,
+    calc_choppiness_index,
     calc_donchian,
     calc_ema,
     calc_supertrend,
@@ -54,37 +55,37 @@ ASSET_SPECS: Dict[str, Dict[str, Any]] = {
     },
     "BTCUSD": {
         "contract_size": 1.0,
-        "min_sl_dist": 500.00,
+        "min_sl_dist": 650.00,
         "sl_atr_mult": 1.50,
         "min_lot": 0.01,
         "be_offset": 30.00,
-        "spread": 15.00,
+        "spread": 40.00,
         "slippage": 5.00,
         "swap_daily": 2.50,
         "default_session_filter": False,
         "adx_min": None,
-        "trail_buffer": 350.00,
-        "scale_out_r": 1.00,
-        "normal_spread": 15.00,
-        "rollover_spread": 22.00,
-        "ny_open_spread": 18.00,
+        "trail_buffer": 525.00,
+        "scale_out_r": 1.25,
+        "normal_spread": 40.00,
+        "rollover_spread": 45.00,
+        "ny_open_spread": 40.00,
     },
     "ETHUSD": {
         "contract_size": 1.0,
-        "min_sl_dist": 20.00,
+        "min_sl_dist": 25.00,
         "sl_atr_mult": 1.50,
         "min_lot": 0.02,
         "be_offset": 2.00,
-        "spread": 0.75,
+        "spread": 3.00,
         "slippage": 0.25,
         "swap_daily": 0.10,
         "default_session_filter": False,
         "adx_min": 22.0,
-        "trail_buffer": 10.00,
-        "scale_out_r": 1.00,
-        "normal_spread": 0.75,
-        "rollover_spread": 2.00,
-        "ny_open_spread": 1.20,
+        "trail_buffer": 15.00,
+        "scale_out_r": 1.25,
+        "normal_spread": 3.00,
+        "rollover_spread": 4.00,
+        "ny_open_spread": 3.00,
     },
 }
 
@@ -311,6 +312,25 @@ class AccountBacktestEngine:
         self.profile = profile
         self.auditor = PropFirmAuditor(profile)
 
+    @staticmethod
+    def _passes_ml_gate(
+        ml_predictor: Any,
+        ml_features: Any,
+        prev_i: int,
+        action: str,
+        ml_threshold: float,
+    ) -> bool:
+        """Evaluate precomputed closed-bar features against the ML win probability threshold."""
+        if ml_predictor is None or ml_features is None:
+            return True
+        feat_row = ml_features[prev_i]
+        if np.isnan(feat_row).any():
+            return True
+        dir_sign = 1.0 if action == "BUY" else -1.0
+        x_in = np.append(feat_row, dir_sign).reshape(1, -1)
+        win_prob = float(ml_predictor.model.predict_proba(x_in)[0][1])
+        return win_prob >= ml_threshold
+
     def load_market_data(self, symbol: str, period: str = "2y", interval: str = "1h") -> Dict[str, Any]:
         """Fetch and cache candle data with technical indicators."""
         candles = fetch_gold_candles(symbol, period=period, interval=interval)
@@ -337,6 +357,7 @@ class AccountBacktestEngine:
         }
         adx_dict = calc_adx(highs, lows, closes, 14)
         adx = adx_dict.get("adx", [20.0] * n)
+        chop24 = calc_choppiness_index(highs, lows, closes, 24)
 
         # 50 EMA Slope
         ema50_slopes = [0.0] * n
@@ -381,6 +402,7 @@ class AccountBacktestEngine:
             "dc10": dc10,
             "dc_channels": dc_channels,
             "adx": adx,
+            "chop24": chop24,
             "subbars_by_hour": subbars_by_hour,
         }
 
@@ -435,6 +457,7 @@ class AccountBacktestEngine:
                 getattr(self.profile, "donchian_period", 10), dc10
             )
             adx_vals = c_data["adx"]
+            chop24_vals = c_data.get("chop24", [None] * n)
             subbars_by_hour = c_data.get("subbars_by_hour", {})
             use_subbars = getattr(self.profile, "use_subbar_resolution", True) and bool(subbars_by_hour)
             dynamic_spreads = getattr(self.profile, "enable_dynamic_spreads", True)
@@ -444,11 +467,60 @@ class AccountBacktestEngine:
             contract_size = spec["contract_size"]
             sl_atr_mult = getattr(self.profile, "sl_atr_mult", None) or spec["sl_atr_mult"]
             min_sl_dist = spec["min_sl_dist"]
-            eff_scale_out_r = self.profile.scale_out_r if self.profile.scale_out_r is not None else spec.get("scale_out_r", 1.25)
+            is_crypto_sym = ("BTC" in s.upper() or "ETH" in s.upper())
+            has_scale_override = "scale_out_r" in getattr(self.profile, "applied_overrides", {})
+            if is_crypto_sym and not has_scale_override:
+                eff_scale_out_r = spec.get("scale_out_r", 1.00)
+            else:
+                eff_scale_out_r = self.profile.scale_out_r if self.profile.scale_out_r is not None else spec.get("scale_out_r", 1.25)
             tsl_buffer = (spec.get("trail_buffer", self.profile.runner_trail_buffer)) * getattr(self.profile, "runner_trail_buffer_mult", 1.0)
             be_offset = spec["be_offset"]
             tp2_mult = self.profile.runner_target_2_multiplier
             adx_threshold = getattr(self.profile, "adx_min", None) if getattr(self.profile, "adx_min", None) is not None else spec.get("adx_min")
+
+            # Precompute stationary ML features once per symbol when ML gating is active
+            use_regime_ml = bool(getattr(self.profile, "regime_adaptive_ml", False))
+            use_ml_gate = use_regime_ml or bool(getattr(self.profile, "enable_ml_filter", False)) or (
+                is_crypto_sym and bool(getattr(self.profile, "crypto_enable_ml_filter", False))
+            )
+            regime_chop_th = float(getattr(self.profile, "regime_chop_threshold", 50.0))
+            regime_adx_th = (
+                float(getattr(self.profile, "regime_adx_threshold"))
+                if getattr(self.profile, "regime_adx_threshold", None) is not None
+                else (25.0 if is_crypto_sym else 23.0)
+            )
+            trending_ml_th = (
+                float(getattr(self.profile, "crypto_trending_ml_min_prob", 0.45))
+                if is_crypto_sym
+                else getattr(self.profile, "gold_trending_ml_min_prob", None)
+            )
+            ml_predictor = None
+            ml_features = None
+            ml_threshold = float(getattr(self.profile, "ml_threshold", 0.50))
+
+            def _should_pass_ml(bar_idx: int, dir_action: str, bar_adx: float) -> bool:
+                if not use_ml_gate:
+                    return True
+                if use_regime_ml:
+                    c24 = chop24_vals[bar_idx] if (bar_idx < len(chop24_vals) and chop24_vals[bar_idx] is not None) else 50.0
+                    is_sw = (c24 >= regime_chop_th) or (bar_adx < regime_adx_th)
+                    if is_sw:
+                        eff_th = ml_threshold
+                    elif trending_ml_th is not None and float(trending_ml_th) > 0.0:
+                        eff_th = float(trending_ml_th)
+                    else:
+                        return True
+                    return self._passes_ml_gate(ml_predictor, ml_features, bar_idx, dir_action, eff_th)
+                return self._passes_ml_gate(ml_predictor, ml_features, bar_idx, dir_action, ml_threshold)
+            if use_ml_gate:
+                try:
+                    from gold_trader.core.ml_filter import GoldMLPredictor, extract_candle_features
+                    pred = GoldMLPredictor(symbol=s)
+                    if pred.model is not None:
+                        ml_features, _ = extract_candle_features(c_data["candles"])
+                        ml_predictor = pred
+                except Exception:
+                    ml_predictor = None
 
             active_trades: List[Dict[str, Any]] = []
             last_loss_exit_bar = -100
@@ -704,6 +776,8 @@ class AccountBacktestEngine:
                             continue
 
                         action = "BUY" if is_bull else "SELL"
+                        if not _should_pass_ml(prev_i, action, adx_val):
+                            continue
                         eff_entry = max(sb_o, prev_d_up) if action == "BUY" else min(sb_o, prev_d_low)
                         sl_dist = max(sl_atr_mult * atr14[prev_i], min_sl_dist)
                         tp1_dist = eff_scale_out_r * sl_dist
@@ -976,6 +1050,8 @@ class AccountBacktestEngine:
                     continue
 
                 action = "BUY" if is_bull else "SELL"
+                if not _should_pass_ml(prev_i, action, adx_val):
+                    continue
                 eff_entry = max(o_curr, prev_d_up) if action == "BUY" else min(o_curr, prev_d_low)
                 sl_dist = max(sl_atr_mult * atr14[prev_i], min_sl_dist)
                 tp1_dist = eff_scale_out_r * sl_dist

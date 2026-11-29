@@ -12,6 +12,8 @@ from __future__ import annotations
 import logging
 import math
 import os
+import shutil
+import tempfile
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
@@ -37,6 +39,7 @@ from gold_trader.core.indicators import (
     calc_supertrend,
 )
 from gold_trader.core.macro import analyze_macro_drivers
+from gold_trader.core.strategy_engine import get_asset_risk_defaults
 
 logger = logging.getLogger("GoldMLFilter")
 
@@ -431,15 +434,17 @@ class GoldMLPredictor:
         rr_ratio: float = 1.25,
         min_sl_pts: Optional[float] = None,
         max_holding_bars: int = 36,
+        min_cv_auc: Optional[float] = None,
+        max_brier: Optional[float] = None,
+        create_backup: bool = True,
     ) -> Dict[str, Any]:
         """
-        Trains the Meta-Classifier on historical candles using walk-forward time-series cross-validation.
+        Trains the Meta-Classifier on historical candles using walk-forward time-series cross-validation,
+        regularized tree hyperparameters, optional quality gates, backup retention, and atomic replacement.
         """
         sym = (symbol or self.symbol).upper()
-        is_btc = "BTC" in sym
-        is_eth = "ETH" in sym
         if min_sl_pts is None:
-            min_sl_pts = 500.0 if is_btc else (20.0 if is_eth else 8.00)
+            min_sl_pts = get_asset_risk_defaults(sym)["min_sl_dist"]
 
         logger.info(f"Fetching {period} {interval} data for {sym} ML training...")
         candles = fetch_gold_candles(sym, period=period, interval=interval)
@@ -501,23 +506,29 @@ class GoldMLPredictor:
         precision_scores = []
         brier_scores = []
 
-        if HAS_LIGHTGBM:
-            clf = lgb.LGBMClassifier(
-                n_estimators=120,
+        def _build_clf():
+            if HAS_LIGHTGBM:
+                return lgb.LGBMClassifier(
+                    n_estimators=100,
+                    learning_rate=0.03,
+                    max_depth=4,
+                    num_leaves=12,
+                    min_child_samples=50,
+                    reg_alpha=0.5,
+                    reg_lambda=2.0,
+                    subsample=0.80,
+                    subsample_freq=1,
+                    colsample_bytree=0.80,
+                    random_state=42,
+                    verbose=-1,
+                )
+            return HistGradientBoostingClassifier(
+                max_iter=100,
                 learning_rate=0.03,
-                num_leaves=20,
-                min_child_samples=20,
-                subsample=0.85,
-                colsample_bytree=0.85,
-                random_state=42,
-                verbose=-1,
-            )
-        else:
-            clf = HistGradientBoostingClassifier(
-                max_iter=120,
-                learning_rate=0.04,
-                max_leaf_nodes=25,
-                min_samples_leaf=20,
+                max_depth=4,
+                max_leaf_nodes=12,
+                min_samples_leaf=50,
+                l2_regularization=2.0,
                 random_state=42,
             )
 
@@ -525,8 +536,9 @@ class GoldMLPredictor:
             X_tr, X_val = X_combined[train_idx], X_combined[val_idx]
             y_tr, y_val = y_combined[train_idx], y_combined[val_idx]
 
-            clf.fit(X_tr, y_tr)
-            preds_proba = clf.predict_proba(X_val)[:, 1]
+            cv_clf = _build_clf()
+            cv_clf.fit(X_tr, y_tr)
+            preds_proba = cv_clf.predict_proba(X_val)[:, 1]
             preds_class = (preds_proba >= 0.5).astype(int)
 
             if len(np.unique(y_val)) > 1:
@@ -534,7 +546,28 @@ class GoldMLPredictor:
             precision_scores.append(precision_score(y_val, preds_class, zero_division=0))
             brier_scores.append(brier_score_loss(y_val, preds_proba))
 
-        # Final fit on entire dataset
+        avg_auc = round(float(np.mean(auc_scores)), 3) if auc_scores else 0.5
+        avg_precision = round(float(np.mean(precision_scores)), 3) if precision_scores else 0.0
+        avg_brier = round(float(np.mean(brier_scores)), 4) if brier_scores else 0.25
+
+        # Quality gate check before final fit & atomic swap
+        if min_cv_auc is not None and avg_auc < float(min_cv_auc):
+            logger.warning("ML retrain gate rejected %s: CV AUC %.3f < %.3f", sym, avg_auc, min_cv_auc)
+            return {
+                "status": "REJECTED_QUALITY_GATE",
+                "reason": f"CV AUC {avg_auc:.3f} < minimum {min_cv_auc:.3f}",
+                "metrics": {"symbol": sym, "avg_auc": avg_auc, "avg_brier": avg_brier, "avg_precision": avg_precision},
+            }
+        if max_brier is not None and avg_brier > float(max_brier):
+            logger.warning("ML retrain gate rejected %s: Brier %.4f > %.4f", sym, avg_brier, max_brier)
+            return {
+                "status": "REJECTED_QUALITY_GATE",
+                "reason": f"Brier score {avg_brier:.4f} > maximum {max_brier:.4f}",
+                "metrics": {"symbol": sym, "avg_auc": avg_auc, "avg_brier": avg_brier, "avg_precision": avg_precision},
+            }
+
+        # Final fit on entire dataset with fresh regularized estimator
+        clf = _build_clf()
         clf.fit(X_combined, y_combined)
 
         # High-probability bucket performance (P >= 0.55)
@@ -545,8 +578,9 @@ class GoldMLPredictor:
         mask_60 = final_probas >= 0.60
         win_rate_60 = round(float(np.mean(y_combined[mask_60]) * 100), 1) if np.any(mask_60) else 0.0
 
-        # Persist model
-        os.makedirs(os.path.dirname(self.model_path), exist_ok=True)
+        # Persist model atomically with optional timestamped backup
+        model_dir = os.path.dirname(self.model_path) or "."
+        os.makedirs(model_dir, exist_ok=True)
         metadata = {
             "symbol": sym,
             "period": period,
@@ -555,9 +589,9 @@ class GoldMLPredictor:
             "atr_multiplier_sl": atr_multiplier_sl,
             "rr_ratio": rr_ratio,
             "min_sl_pts": min_sl_pts,
-            "avg_auc": round(float(np.mean(auc_scores)), 3),
-            "avg_precision": round(float(np.mean(precision_scores)), 3),
-            "avg_brier": round(float(np.mean(brier_scores)), 4),
+            "avg_auc": avg_auc,
+            "avg_precision": avg_precision,
+            "avg_brier": avg_brier,
             "win_rate_p55_pct": win_rate_55,
             "win_rate_p60_pct": win_rate_60,
             "trained_at": datetime.now(timezone.utc).isoformat(),
@@ -569,7 +603,32 @@ class GoldMLPredictor:
             "feature_names": augmented_feature_names,
             "metadata": metadata,
         }
-        joblib.dump(bundle, self.model_path)
+
+        if create_backup and os.path.exists(self.model_path):
+            backup_dir = os.path.join(model_dir, "backups")
+            os.makedirs(backup_dir, exist_ok=True)
+            ts_tag = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+            b_name = f"{os.path.basename(self.model_path)}.{ts_tag}.bak"
+            shutil.copy2(self.model_path, os.path.join(backup_dir, b_name))
+            # Retain last 7 backups per model file
+            prefix = f"{os.path.basename(self.model_path)}."
+            existing = sorted(f for f in os.listdir(backup_dir) if f.startswith(prefix) and f.endswith(".bak"))
+            for old_f in existing[:-7]:
+                try:
+                    os.remove(os.path.join(backup_dir, old_f))
+                except OSError:
+                    pass
+
+        fd, tmp_path = tempfile.mkstemp(prefix=".tmp_model_", suffix=".joblib", dir=model_dir)
+        os.close(fd)
+        try:
+            joblib.dump(bundle, tmp_path)
+            os.chmod(tmp_path, 0o644)
+            os.replace(tmp_path, self.model_path)
+        except Exception:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+            raise
 
         self.model = clf
         self.feature_names = augmented_feature_names

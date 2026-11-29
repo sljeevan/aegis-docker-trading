@@ -20,6 +20,7 @@ from typing import Optional
 
 from gold_trader.brokers.socket_broker import SocketBroker
 from gold_trader.core.auto_trader import AutoTraderConfig, GoldAutoTrader
+from gold_trader.core.strategy_engine import get_asset_risk_defaults
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,35 +30,52 @@ logging.basicConfig(
 logger = logging.getLogger("AutoTraderRunner")
 
 
+def resolve_symbol_ml_filter(symbol: str, enable_ml_filter: bool, crypto_enable_ml_filter: bool = False) -> bool:
+    """Resolve effective ML filter flag per symbol, allowing crypto-only ML gating."""
+    sym = symbol.upper()
+    if enable_ml_filter:
+        return True
+    return crypto_enable_ml_filter and ("BTC" in sym or "ETH" in sym)
+
+
 def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optional[threading.Event] = None, is_multi: bool = False):
     prefix_tag = f"[{symbol}] " if is_multi else ""
     is_btc = "BTC" in symbol.upper()
     is_eth = "ETH" in symbol.upper()
 
     # Asset-specific calibration defaults
-    if is_btc:
-        default_trail = 350.00
-        adx_thresh = args.adx_min_threshold
-    elif is_eth:
-        default_trail = 10.00
-        adx_thresh = args.adx_min_threshold if args.adx_min_threshold is not None else 22.0
-    else:
-        default_trail = 4.50
-        adx_thresh = args.adx_min_threshold
+    defaults = get_asset_risk_defaults(symbol)
+    default_trail = defaults["trail_buffer_usd"]
+    adx_thresh = (
+        args.adx_min_threshold
+        if args.adx_min_threshold is not None
+        else (22.0 if is_eth else None)
+    )
 
     trail_buffer_usd = (
         default_trail if args.runner_trail_buffer == 4.50 else args.runner_trail_buffer
     )
 
-    # Session filter & Scale-Out R calibration (matches native daemons & production backtest spec)
+    # Session filter & Scale-Out R calibration
     # Gold trades London/NY liquid hours (07:00-19:00 UTC); Crypto (BTC/ETH) trades 24/7 unconstrained
-    # Target 1 scale-out: 1.25R for Gold, 1.00R for BTC and ETH
+    # Respect configured scale_out_r (e.g. 1.25R) for all assets so BTC/ETH preserve >1:1 payoff ratio
     if is_btc or is_eth:
         sym_session_filter = False
-        sym_scale_out_r = 1.00
+        sym_scale_out_r = args.scale_out_r
     else:
         sym_session_filter = args.session_filter
         sym_scale_out_r = args.scale_out_r
+
+    sym_enable_ml_filter = resolve_symbol_ml_filter(
+        symbol,
+        enable_ml_filter=args.enable_ml_filter,
+        crypto_enable_ml_filter=getattr(args, "crypto_enable_ml_filter", False),
+    )
+    sym_regime_adaptive_ml = bool(getattr(args, "regime_adaptive_ml", False))
+    if is_btc or is_eth:
+        sym_trending_ml_prob = getattr(args, "crypto_trending_ml_min_prob", 0.45)
+    else:
+        sym_trending_ml_prob = getattr(args, "gold_trending_ml_min_prob", None)
 
     # Isolated SQLite database path per asset
     if args.db_path:
@@ -121,7 +139,11 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
         runner_target_2_multiplier=args.runner_target_2_multiplier,
         enable_news_catalyst_guard=args.enable_news_catalyst_guard,
         news_guard_buffer_minutes=args.news_guard_buffer_minutes,
-        enable_ml_filter=args.enable_ml_filter,
+        enable_ml_filter=sym_enable_ml_filter,
+        regime_adaptive_ml=sym_regime_adaptive_ml,
+        regime_chop_threshold=getattr(args, "regime_chop_threshold", 50.0),
+        regime_adx_threshold=getattr(args, "regime_adx_threshold", None),
+        trending_ml_min_probability=sym_trending_ml_prob,
         ml_min_probability=args.ml_min_prob,
         ml_dynamic_sizing=args.ml_dynamic_sizing,
         ml_model_path=args.ml_model_path,
@@ -142,7 +164,7 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
     logger.info(f"   {prefix_tag}Bar Lock: {cfg.one_trade_per_bar} | Loss Cooldown: {cfg.loss_cooldown_minutes}m")
     logger.info(f"   {prefix_tag}Daily Trade Cap: {cfg.max_daily_trades} | Session Filter: {cfg.session_filter}")
     logger.info(f"   {prefix_tag}News Catalyst Guard (OpenBB): {cfg.enable_news_catalyst_guard} (±{cfg.news_guard_buffer_minutes}m buffer)")
-    logger.info(f"   {prefix_tag}ML Meta-Labeling Filter: {cfg.enable_ml_filter} (Min Win Prob: {cfg.ml_min_probability:.1%}, Dynamic Sizing: {cfg.ml_dynamic_sizing})")
+    logger.info(f"   {prefix_tag}ML Meta-Labeling Filter: {cfg.enable_ml_filter} (Regime Adaptive: {cfg.regime_adaptive_ml}, Min Win Prob: {cfg.ml_min_probability:.1%}, Trend Prob: {cfg.trending_ml_min_probability}, Dynamic Sizing: {cfg.ml_dynamic_sizing})")
     logger.info(f"   {prefix_tag}Regime Safeguards: ADX Filter: {cfg.adx_min_threshold} | 50 EMA Slope Alignment: {cfg.require_slope_alignment}")
     logger.info(f"   {prefix_tag}Auto Execute: {cfg.auto_execute} | Max Open: {cfg.max_open_positions}")
     logger.info(f"   {prefix_tag}Partial Scale-Out: {cfg.enable_partial_scale_out} ({int(cfg.partial_scale_out_pct*100)}% @ {cfg.scale_out_r:.2f}R)")
@@ -347,6 +369,12 @@ def main():
     parser.add_argument("--enable-news-catalyst-guard", action=argparse.BooleanOptionalAction, default=True, help="Pause trades ±15m around high-impact US macro events (CPI, NFP, FOMC)")
     parser.add_argument("--news-guard-buffer-minutes", type=int, default=15, help="Minutes blackout buffer before/after high-impact news (default: 15)")
     parser.add_argument("--enable-ml-filter", action=argparse.BooleanOptionalAction, default=False, help="Enable Machine Learning win probability filter gate (default: False)")
+    parser.add_argument("--crypto-enable-ml-filter", action=argparse.BooleanOptionalAction, default=False, help="Enable ML filter specifically for BTCUSD/ETHUSD while keeping Gold unconstrained (default: False)")
+    parser.add_argument("--regime-adaptive-ml", action=argparse.BooleanOptionalAction, default=False, help="Dynamically enable strict ML gating in sideways regimes and relax/bypass in trending regimes (default: False)")
+    parser.add_argument("--regime-chop-threshold", type=float, default=50.0, help="Choppiness Index threshold above which market is treated as sideways (default: 50.0)")
+    parser.add_argument("--regime-adx-threshold", type=float, default=None, help="ADX threshold below which market is treated as sideways (default: 23.0 Gold, 25.0 Crypto)")
+    parser.add_argument("--crypto-trending-ml-min-prob", type=float, default=0.45, help="ML min win probability for BTC/ETH during trending regimes when regime-adaptive ML is active (default: 0.45)")
+    parser.add_argument("--gold-trending-ml-min-prob", type=float, default=None, help="Optional ML min win probability for Gold during trending regimes (default: None = bypass ML)")
     parser.add_argument("--ml-min-prob", type=float, default=0.50, help="Minimum win probability threshold for ML filter (default: 0.50)")
     parser.add_argument("--ml-dynamic-sizing", action=argparse.BooleanOptionalAction, default=False, help="Enable dynamic ML confidence-weighted position sizing (default: False)")
     parser.add_argument("--ml-model-path", default=None, help="Custom path to ML model joblib file")

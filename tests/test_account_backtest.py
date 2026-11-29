@@ -26,6 +26,12 @@ def test_profile_loading_presets():
     assert xm.risk_mode == "FLAT_USD"
     assert xm.fixed_risk_usd == 75.44
     assert xm.is_prop_firm is False
+    assert xm.enable_ml_filter is False
+    assert xm.crypto_enable_ml_filter is False
+    assert xm.regime_adaptive_ml is True
+    assert xm.scale_out_r == 1.25
+    assert xm.ml_threshold == 0.45
+    assert xm.crypto_trending_ml_min_prob == 0.42
 
     # 2. FTMO 100k
     ftmo = load_profile("ftmo_100k")

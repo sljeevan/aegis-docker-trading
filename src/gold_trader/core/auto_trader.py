@@ -20,6 +20,7 @@ from gold_trader.brokers.base import BaseBroker
 from gold_trader.brokers.socket_broker import SocketBroker
 from gold_trader.config import config
 from gold_trader.core.data_feed import fetch_gold_candles, get_live_gold_snapshot
+from gold_trader.core.indicators import detect_market_regime
 from gold_trader.core.strategy_engine import (
     StrategyConfig,
     calculate_lot_size,
@@ -27,6 +28,7 @@ from gold_trader.core.strategy_engine import (
     generate_donchian_breakout_setup,
     generate_donchian_momentum_hybrid_setup,
     generate_gold_trade_setup,
+    get_asset_risk_defaults,
 )
 from gold_trader.core.telegram_notifier import TelegramNotifier
 
@@ -84,6 +86,10 @@ class AutoTraderConfig:
     enable_news_catalyst_guard: bool = True
     news_guard_buffer_minutes: int = 15
     enable_ml_filter: bool = False
+    regime_adaptive_ml: bool = False
+    regime_chop_threshold: float = 50.0
+    regime_adx_threshold: Optional[float] = None
+    trending_ml_min_probability: Optional[float] = None
     ml_min_probability: float = 0.50
     ml_dynamic_sizing: bool = False
     ml_model_path: Optional[str] = None
@@ -145,7 +151,7 @@ class GoldAutoTrader:
             require_slope_alignment=self.config.require_slope_alignment,
             pullback_discount_pips=self.config.pullback_discount_pips if self.config.use_pullback_limit else 0.0,
             use_pullback_limit=self.config.use_pullback_limit,
-            enable_ml_filter=self.config.enable_ml_filter or self.config.ml_required,
+            enable_ml_filter=(self.config.enable_ml_filter or self.config.ml_required) and not self.config.regime_adaptive_ml,
             min_win_probability=self.config.ml_min_probability,
             runner_t2_multiplier=self.config.runner_target_2_multiplier,
             broker=self.broker,
@@ -236,14 +242,12 @@ class GoldAutoTrader:
             def record_trade_result(self, *args, **kwargs):
                 return {"status": "SUCCESS", "mode": "FLAT_RISK"}
             def calculate_bracket_order(self, current_price: float, direction: str = "BUY", symbol: str = "XAUUSD", atr: Optional[float] = None, rr_ratio: float = 1.25, **kwargs):
-                is_crypto = "BTC" in symbol.upper() or "ETH" in symbol.upper()
-                contract_size = 1.0 if is_crypto else 100.0
-                min_sl = 500.0 if "BTC" in symbol.upper() else (20.0 if "ETH" in symbol.upper() else 8.0)
+                defaults = get_asset_risk_defaults(symbol)
+                contract_size = defaults["contract_size"]
+                min_sl = defaults["min_sl_dist"]
                 sl_dist = max(round(1.5 * (atr or min_sl), 2), min_sl)
                 raw_lots = self.fixed_risk_usd / (sl_dist * contract_size)
-                lots = max(0.01, round(raw_lots, 2))
-                if "ETH" in symbol.upper():
-                    lots = max(0.02, lots)
+                lots = max(defaults["min_lot"], round(raw_lots, 2))
 
                 actual_risk_usd = round(lots * sl_dist * contract_size, 2)
                 if actual_risk_usd > self.fixed_risk_usd * 1.25:
@@ -883,7 +887,7 @@ class GoldAutoTrader:
             require_slope_alignment=self.config.require_slope_alignment,
             pullback_discount_pips=self.config.pullback_discount_pips if self.config.use_pullback_limit else 0.0,
             use_pullback_limit=self.config.use_pullback_limit,
-            enable_ml_filter=self.config.enable_ml_filter or self.config.ml_required,
+            enable_ml_filter=(self.config.enable_ml_filter or self.config.ml_required) and not self.config.regime_adaptive_ml,
             min_win_probability=self.config.ml_min_probability,
             runner_t2_multiplier=self.config.runner_target_2_multiplier,
             broker=self.broker,
@@ -917,7 +921,7 @@ class GoldAutoTrader:
             suggested_lots = float(setup.get("lots", 0.01))
             sl = setup.get("stop_loss")
             tp1 = setup.get("take_profit")
-            tp2 = tp1
+            tp2 = setup.get("target_2")
             level = setup.get("level", 1)
         elif self.config.mode in ("DONCHIAN_MOMENTUM_HYBRID", "HYBRID"):
             order_type = "MARKET"
@@ -1142,15 +1146,27 @@ class GoldAutoTrader:
                 if self.config.news_guard_failure_policy == "FAIL_CLOSED":
                     rejection_reasons.append(f"Guard Unavailable: News catalyst calendar query failed ({e}). Fail-closed policy active.")
 
-        # Check Machine Learning High-Probability Meta-Labeling Gate
+        # Check Machine Learning High-Probability Meta-Labeling Gate (static or regime-adaptive)
         ml_eval = None
-        if (self.config.enable_ml_filter or self.config.ml_required) and action in ("BUY", "SELL"):
+        use_ml_gate, eff_ml_threshold, regime_info, candles_eval = self._resolve_effective_ml_gate()
+        if regime_info is not None:
+            setup["market_regime"] = regime_info
+
+        if use_ml_gate and action in ("BUY", "SELL"):
             ml_failed = False
             ml_failure_reason = ""
             try:
                 from gold_trader.core.ml_filter import GoldMLPredictor
                 predictor = GoldMLPredictor(model_path=self.config.ml_model_path, symbol=symbol)
-                candles_eval = fetch_gold_candles(symbol, period="1mo", interval=self.config.timeframe, require_broker=self.config.require_broker)
+                if candles_eval is None:
+                    candles_eval = fetch_gold_candles(
+                        symbol,
+                        period="1mo",
+                        interval=self.config.timeframe,
+                        require_broker=self.config.require_broker,
+                        broker=self.broker,
+                        broker_port=getattr(self.broker, "port", None),
+                    )
                 if not candles_eval or len(candles_eval) < 200:
                     ml_failed = True
                     ml_failure_reason = f"ML_UNAVAILABLE: Insufficient history ({len(candles_eval) if candles_eval else 0} bars < 200 required)."
@@ -1158,7 +1174,7 @@ class GoldAutoTrader:
                     ml_eval = predictor.predict_trade_probability(
                         candles_eval,
                         direction=action,
-                        min_probability_threshold=self.config.ml_min_probability,
+                        min_probability_threshold=eff_ml_threshold,
                         use_closed_bar=True,
                     )
                     if "error" in ml_eval or ml_eval.get("status") == "ERROR":
@@ -1171,13 +1187,14 @@ class GoldAutoTrader:
                         lot_mult = float(ml_eval.get("recommended_lot_multiplier", 1.0))
 
                         if not is_high_conv:
+                            regime_tag = f" [Regime: {regime_info['regime']}]" if regime_info else ""
                             rejection_reasons.append(
-                                f"ML Filter Gate: Win probability {prob_win:.1%} < minimum threshold "
-                                f"{self.config.ml_min_probability:.1%}. Skipping low-probability setup to preserve capital."
+                                f"ML Filter Gate{regime_tag}: Win probability {prob_win:.1%} < minimum threshold "
+                                f"{eff_ml_threshold:.1%}. Skipping low-probability setup to preserve capital."
                             )
                         else:
                             logger.info(
-                                f"🤖 ML Gate Approved: Win Probability {prob_win:.1%} >= {self.config.ml_min_probability:.1%} "
+                                f"🤖 ML Gate Approved: Win Probability {prob_win:.1%} >= {eff_ml_threshold:.1%} "
                                 f"({ml_eval.get('recommendation', 'APPROVED')})"
                             )
                             if self.config.ml_dynamic_sizing and lot_mult > 0:
@@ -1213,10 +1230,9 @@ class GoldAutoTrader:
                                 b_ask = float(sym_info.get("ask", 0.0))
                                 broker_entry = b_ask if action == "BUY" else b_bid
                                 if broker_entry > 0:
-                                    is_btc = "BTC" in symbol.upper()
-                                    is_eth = "ETH" in symbol.upper()
-                                    default_sl_d = 500.0 if is_btc else (20.0 if is_eth else 1.50)
-                                    default_tp_d = 625.0 if is_btc else (25.0 if is_eth else 2.00)
+                                    defaults = get_asset_risk_defaults(symbol)
+                                    default_sl_d = defaults["min_sl_dist"] if ("BTC" in symbol.upper() or "ETH" in symbol.upper()) else 1.50
+                                    default_tp_d = round(default_sl_d * self.config.min_risk_reward, 2) if ("BTC" in symbol.upper() or "ETH" in symbol.upper()) else 2.00
                                     sl_dist = abs(price - sl) if sl else default_sl_d
                                     tp_dist = abs(tp1 - price) if tp1 else default_tp_d
                                     tp2_dist = abs(tp2 - price) if tp2 else round(self.config.runner_target_2_multiplier * sl_dist, 2)
@@ -1241,7 +1257,7 @@ class GoldAutoTrader:
                         if tp2 is not None:
                             tp2 = round(float(tp2), 2)
                         elif tp1 is not None:
-                            limit_sl_d = abs(price - sl) if sl else (500.0 if "BTC" in symbol.upper() else (20.0 if "ETH" in symbol.upper() else 8.0))
+                            limit_sl_d = abs(price - sl) if sl else get_asset_risk_defaults(symbol)["min_sl_dist"]
                             tp2 = round(price + (self.config.runner_target_2_multiplier * limit_sl_d), 2) if action == "BUY" else round(price - (self.config.runner_target_2_multiplier * limit_sl_d), 2)
                         else:
                             tp2 = tp1
@@ -1288,9 +1304,7 @@ class GoldAutoTrader:
                             self._save_state("last_trade_bar", str(candle_time))
                             logger.info(f"🔒 Bar Lock engaged for 15m candle bar: {candle_time}")
                         
-                        is_btc_t = "BTC" in symbol.upper()
-                        is_eth_t = "ETH" in symbol.upper()
-                        default_sl_d = 500.0 if is_btc_t else (20.0 if is_eth_t else 8.00)
+                        default_sl_d = get_asset_risk_defaults(symbol)["min_sl_dist"]
                         trade_risk_d = max(abs(filled_price - sl), default_sl_d) if sl else default_sl_d
                         calc_stage1_tp = round(filled_price + (self.config.scale_out_r * trade_risk_d), 2) if action == "BUY" else round(filled_price - (self.config.scale_out_r * trade_risk_d), 2)
                         calc_stage2_tp = round(filled_price + (self.config.runner_target_2_multiplier * trade_risk_d), 2) if action == "BUY" else round(filled_price - (self.config.runner_target_2_multiplier * trade_risk_d), 2)
@@ -1428,6 +1442,68 @@ class GoldAutoTrader:
             "armed_trigger": armed_trigger,
         }
 
+    def _resolve_effective_ml_gate(
+        self,
+        candles: Optional[List[Dict[str, Any]]] = None,
+    ):
+        """
+        Resolve whether the ML gate should run and with what win-probability threshold.
+        When regime_adaptive_ml is enabled, sideways/choppy regimes enforce ml_min_probability
+        while trending regimes either bypass ML or use trending_ml_min_probability.
+        """
+        if not getattr(self.config, "regime_adaptive_ml", False):
+            static_enabled = bool(self.config.enable_ml_filter or self.config.ml_required)
+            return static_enabled, float(self.config.ml_min_probability), None, candles
+
+        defaults = get_asset_risk_defaults(self.config.symbol)
+        adx_thresh = (
+            float(self.config.regime_adx_threshold)
+            if self.config.regime_adx_threshold is not None
+            else defaults["regime_adx_threshold"]
+        )
+        candles_eval = candles
+        if candles_eval is None:
+            try:
+                candles_eval = fetch_gold_candles(
+                    self.config.symbol,
+                    period="1mo",
+                    interval=self.config.timeframe,
+                    require_broker=self.config.require_broker,
+                    broker=self.broker,
+                    broker_port=getattr(self.broker, "port", None),
+                )
+            except Exception as reg_err:
+                logger.warning("Regime detection candle fetch failed (%s). Failing safe to SIDEWAYS ML gate.", reg_err)
+                regime_info = {
+                    "regime": "SIDEWAYS",
+                    "is_sideways": True,
+                    "chop": None,
+                    "adx": None,
+                    "er": None,
+                    "reason": f"Candle fetch failed ({reg_err})",
+                }
+                return True, float(self.config.ml_min_probability), regime_info, None
+
+        regime_info = detect_market_regime(
+            candles_eval,
+            chop_period=24,
+            chop_threshold=float(self.config.regime_chop_threshold),
+            adx_period=14,
+            adx_threshold=adx_thresh,
+            use_closed_bar=True,
+        )
+        if regime_info["is_sideways"]:
+            return True, float(self.config.ml_min_probability), regime_info, candles_eval
+
+        trend_th = self.config.trending_ml_min_probability
+        if trend_th is not None and float(trend_th) > 0.0:
+            return True, float(trend_th), regime_info, candles_eval
+
+        if self.config.ml_required:
+            return True, float(self.config.ml_min_probability), regime_info, candles_eval
+
+        return False, 0.0, regime_info, candles_eval
+
     def _check_and_arm_setup(self, setup: Dict[str, Any], balance: float) -> Optional[Dict[str, Any]]:
         """
         Evaluate if a pending Donchian breakout touch setup can be armed for Tier 2 1-second micro-loop execution.
@@ -1535,19 +1611,28 @@ class GoldAutoTrader:
             if adx_val < self.config.adx_min_threshold:
                 return None
 
-        # 8. ML Filter Gatekeeper
+        # 8. ML Filter Gatekeeper (static or regime-adaptive)
         ml_prob = 0.50
-        if self.config.enable_ml_filter or self.config.ml_required:
+        use_ml_gate, eff_ml_threshold, _, candles_eval = self._resolve_effective_ml_gate()
+        if use_ml_gate:
             try:
                 from gold_trader.core.ml_filter import GoldMLPredictor
                 predictor = GoldMLPredictor(model_path=self.config.ml_model_path, symbol=symbol)
-                candles_eval = fetch_gold_candles(symbol, period="1mo", interval=self.config.timeframe, require_broker=self.config.require_broker)
+                if candles_eval is None:
+                    candles_eval = fetch_gold_candles(
+                        symbol,
+                        period="1mo",
+                        interval=self.config.timeframe,
+                        require_broker=self.config.require_broker,
+                        broker=self.broker,
+                        broker_port=getattr(self.broker, "port", None),
+                    )
                 if not candles_eval or len(candles_eval) < 200:
                     return None
                 ml_eval = predictor.predict_trade_probability(
                     candles_eval,
                     direction=cand_action,
-                    min_probability_threshold=self.config.ml_min_probability,
+                    min_probability_threshold=eff_ml_threshold,
                     use_closed_bar=True,
                 )
                 if ml_eval.get("status") == "ERROR" or not ml_eval.get("is_high_conviction"):
@@ -1558,20 +1643,19 @@ class GoldAutoTrader:
                     return None
 
         # 9. Stop Loss & Target Distance
-        is_btc = "BTC" in symbol.upper()
-        is_eth = "ETH" in symbol.upper()
-        min_pts = 500.0 if is_btc else (20.0 if is_eth else 8.0)
+        defaults = get_asset_risk_defaults(symbol)
+        min_pts = defaults["min_sl_dist"]
         atr_val = float(setup_details.get("atr") or min_pts)
         sl_dist = max(1.5 * atr_val, min_pts)
         tp1_dist = sl_dist * self.config.min_risk_reward
         tp2_dist = sl_dist * self.config.runner_target_2_multiplier
 
         # 10. Position Sizing
-        contract_size = 1.0 if (is_btc or is_eth) else 100.0
+        contract_size = defaults["contract_size"]
         if self.config.flat_risk:
             planned_risk = self.config.fixed_risk_usd
             lots = round(planned_risk / (sl_dist * contract_size), 2)
-            lots = max(0.01, lots)
+            lots = max(defaults["min_lot"], lots)
         else:
             planned_risk = balance * (self.config.risk_pct_per_trade / 100.0)
             lots = calculate_lot_size(
@@ -1581,8 +1665,7 @@ class GoldAutoTrader:
                 stop_loss=trig_price - sl_dist if cand_action == "BUY" else trig_price + sl_dist,
                 contract_size=contract_size,
             )
-        if is_eth:
-            lots = max(0.02, lots)
+            lots = max(defaults["min_lot"], lots)
 
         armed = {
             "action": cand_action,
@@ -1668,9 +1751,7 @@ class GoldAutoTrader:
                     self._save_state("last_trade_bar", str(candle_time))
                     logger.info(f"🔒 Bar Lock engaged for candle bar: {candle_time}")
 
-                is_btc_t = "BTC" in symbol.upper()
-                is_eth_t = "ETH" in symbol.upper()
-                default_sl_d = 500.0 if is_btc_t else (20.0 if is_eth_t else 8.00)
+                default_sl_d = get_asset_risk_defaults(symbol)["min_sl_dist"]
                 trade_risk_d = max(abs(filled_price - sl), default_sl_d) if sl else default_sl_d
                 calc_stage1_tp = round(filled_price + (self.config.scale_out_r * trade_risk_d), 2) if action == "BUY" else round(filled_price - (self.config.scale_out_r * trade_risk_d), 2)
                 calc_stage2_tp = round(filled_price + (self.config.runner_target_2_multiplier * trade_risk_d), 2) if action == "BUY" else round(filled_price - (self.config.runner_target_2_multiplier * trade_risk_d), 2)
@@ -1785,9 +1866,10 @@ class GoldAutoTrader:
 
                 is_btc = "BTC" in symbol.upper()
                 is_eth = "ETH" in symbol.upper()
-                contract_size = 1.0 if (is_btc or is_eth) else 100.0
-                default_sl_dist = 500.00 if is_btc else (20.00 if is_eth else 8.00)
-                be_offset = 30.00 if is_btc else (2.00 if is_eth else 0.50)
+                defaults = get_asset_risk_defaults(symbol)
+                contract_size = defaults["contract_size"]
+                default_sl_dist = defaults["min_sl_dist"]
+                be_offset = defaults["be_offset"]
 
                 tracked = self.tracked_positions.get(ticket)
                 if not tracked:
@@ -1830,9 +1912,9 @@ class GoldAutoTrader:
                 if self.config.runner_trail_buffer_r is not None and self.config.runner_trail_buffer_r > 0:
                     trail_buffer = round(self.config.runner_trail_buffer_r * initial_risk_dist, 2)
                 elif is_btc:
-                    trail_buffer = self.config.runner_trail_buffer_usd if self.config.runner_trail_buffer_usd > 50.0 else 350.00
+                    trail_buffer = self.config.runner_trail_buffer_usd if self.config.runner_trail_buffer_usd > 50.0 else defaults["trail_buffer_usd"]
                 elif is_eth:
-                    trail_buffer = self.config.runner_trail_buffer_usd if self.config.runner_trail_buffer_usd != 4.50 else 10.00
+                    trail_buffer = self.config.runner_trail_buffer_usd if self.config.runner_trail_buffer_usd != 4.50 else defaults["trail_buffer_usd"]
                 else:
                     trail_buffer = self.config.runner_trail_buffer_usd
 

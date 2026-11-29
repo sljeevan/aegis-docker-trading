@@ -80,6 +80,37 @@ class StrategyConfig:
         return hashlib.sha256(data.encode("utf-8")).hexdigest()[:12]
 
 
+def get_asset_risk_defaults(symbol: str) -> Dict[str, float]:
+    """Return calibrated per-asset risk, minimum SL distance, trailing buffer, and regime defaults."""
+    sym = symbol.upper()
+    if "BTC" in sym:
+        return {
+            "contract_size": 1.0,
+            "min_sl_dist": 650.0,
+            "trail_buffer_usd": 525.0,
+            "be_offset": 30.0,
+            "min_lot": 0.01,
+            "regime_adx_threshold": 25.0,
+        }
+    if "ETH" in sym:
+        return {
+            "contract_size": 1.0,
+            "min_sl_dist": 25.0,
+            "trail_buffer_usd": 15.0,
+            "be_offset": 2.0,
+            "min_lot": 0.02,
+            "regime_adx_threshold": 25.0,
+        }
+    return {
+        "contract_size": 100.0,
+        "min_sl_dist": 8.0,
+        "trail_buffer_usd": 4.50,
+        "be_offset": 0.50,
+        "min_lot": 0.01,
+        "regime_adx_threshold": 23.0,
+    }
+
+
 def calculate_lot_size(
     account_balance: float,
     risk_pct: float,
@@ -594,11 +625,9 @@ def generate_donchian_breakout_setup(
         reasons.append("Insufficient data for Donchian Channel calculation.")
 
     # Stop Loss & Take Profit Brackets
-    # SL = 1.5 * ATR (min $8.00 Gold, $500 BTC, $20 ETH), TP1 = 1.2R, TP2 = 2.0R
-    is_btc = "BTC" in symbol.upper()
-    is_eth = "ETH" in symbol.upper()
-    min_stop = 500.0 if is_btc else (20.0 if is_eth else 8.00)
-    stop_distance = max(round(1.5 * atr_val, 2), min_stop)
+    # SL = 1.5 * ATR (min $8.00 Gold, $650 BTC, $25 ETH), TP1 = 1.2R, TP2 = 2.0R
+    asset_defaults = get_asset_risk_defaults(symbol)
+    stop_distance = max(round(1.5 * atr_val, 2), asset_defaults["min_sl_dist"])
     stop_distance_pips = round(stop_distance * 10, 1)
 
     if action == "BUY":
@@ -974,10 +1003,8 @@ def generate_donchian_momentum_hybrid_setup(
         eff_entry = c
 
     # Stop Loss & Take Profit Brackets
-    is_btc = "BTC" in symbol.upper()
-    is_eth = "ETH" in symbol.upper()
-    min_stop = 500.0 if is_btc else (20.0 if is_eth else 8.00)
-    stop_distance = max(round(1.5 * atr_val, 2), min_stop)
+    asset_defaults = get_asset_risk_defaults(symbol)
+    stop_distance = max(round(1.5 * atr_val, 2), asset_defaults["min_sl_dist"])
     stop_distance_pips = round(stop_distance * 10, 1)
 
     if action == "BUY":
@@ -995,10 +1022,9 @@ def generate_donchian_momentum_hybrid_setup(
 
     rr_t1 = round(abs(target_1 - eff_entry) / stop_distance, 2) if stop_distance > 0 else rr_multiplier
     rr_t2 = round(abs(target_2 - eff_entry) / stop_distance, 2) if stop_distance > 0 else runner_t2_multiplier
-    c_size = 1.0 if (is_btc or is_eth) else 100.0
+    c_size = asset_defaults["contract_size"]
     suggested_lots = calculate_lot_size(account_balance, risk_pct, eff_entry, stop_loss, contract_size=c_size)
-    if is_eth:
-        suggested_lots = max(0.02, suggested_lots)
+    suggested_lots = max(asset_defaults["min_lot"], suggested_lots)
 
     bias = "BULLISH" if (macro_bullish and st_dir == 1) else ("BEARISH" if (macro_bearish and st_dir == -1) else "NEUTRAL")
 
@@ -1148,7 +1174,7 @@ def generate_compounding_ladder_setup(
         is_hybrid = False
 
     # Calculate bracket order specs with dynamic ATR stop loss and compounding matrix lots.
-    min_sl = 500.0 if "BTC" in symbol.upper() else (20.0 if "ETH" in symbol.upper() else 8.0)
+    min_sl = get_asset_risk_defaults(symbol)["min_sl_dist"]
     bracket_order = ladder.calculate_bracket_order(
         current_price=market_price,
         direction=action if action in ("BUY", "SELL") else "BUY",

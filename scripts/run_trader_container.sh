@@ -95,6 +95,22 @@ else
     ARGS+=( "--no-enable-ml-filter" )
 fi
 
+# Per-asset Crypto ML Filter override (keeps Gold ML-free while filtering BTC/ETH chop)
+if [ "${CRYPTO_ENABLE_ML_FILTER:-false}" = "true" ]; then
+    ARGS+=( "--crypto-enable-ml-filter" )
+fi
+
+# Regime-Adaptive ML Gate (enables strict ML in sideways markets; relaxes/bypasses in trending markets)
+if [ "${REGIME_ADAPTIVE_ML:-false}" = "true" ]; then
+    ARGS+=( "--regime-adaptive-ml" "--regime-chop-threshold" "${REGIME_CHOP_THRESHOLD:-50.0}" "--ml-min-prob" "${ML_MIN_PROB:-0.50}" "--crypto-trending-ml-min-prob" "${CRYPTO_TRENDING_ML_MIN_PROB:-0.45}" )
+    if [ -n "${REGIME_ADX_THRESHOLD}" ]; then
+        ARGS+=( "--regime-adx-threshold" "${REGIME_ADX_THRESHOLD}" )
+    fi
+    if [ -n "${GOLD_TRENDING_ML_MIN_PROB}" ]; then
+        ARGS+=( "--gold-trending-ml-min-prob" "${GOLD_TRENDING_ML_MIN_PROB}" )
+    fi
+fi
+
 # News Catalyst Guard
 if [ "${ENABLE_NEWS_GUARD:-true}" = "true" ]; then
     ARGS+=( "--enable-news-catalyst-guard" "--news-guard-buffer-minutes" "${NEWS_GUARD_BUFFER_MINUTES:-15}" )
