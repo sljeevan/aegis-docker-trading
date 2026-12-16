@@ -43,6 +43,7 @@ ARGS=(
     "--timeframe" "${TIMEFRAME:-1h}"
     "--min-rr" "${MIN_RR:-1.25}"
     "--scale-out-r" "${SCALE_OUT_R:-1.25}"
+    "--partial-scale-out-pct" "${PARTIAL_SCALE_OUT_PCT:-0.50}"
     "--runner-trail-buffer" "${RUNNER_TRAIL_BUFFER:-4.50}"
     "--runner-target-2-multiplier" "${RUNNER_TARGET_2_MULTIPLIER:-3.00}"
     "--max-positions" "${MAX_POSITIONS:-2}"
@@ -76,6 +77,11 @@ fi
 # One trade per bar
 if [ "${ONE_TRADE_PER_BAR:-true}" = "true" ]; then
     ARGS+=( "--one-trade-per-bar" )
+fi
+
+# Loss Cooldown & Daily Loss Cap
+if [ -n "${MAX_DAILY_LOSS_USD}" ]; then
+    ARGS+=( "--max-daily-loss-usd" "${MAX_DAILY_LOSS_USD}" )
 fi
 
 # Dynamic runner trail buffer R
@@ -121,6 +127,34 @@ fi
 # Session Filter
 if [ "${ENABLE_SESSION_FILTER:-true}" = "false" ]; then
     ARGS+=( "--no-session-filter" )
+fi
+
+# Per-Asset V2 Calibration (XAU/BTC/ETH asymmetric Donchian, ADX, trail buffer, Tier-2, MACD T2)
+if [ "${PER_ASSET_V2:-false}" = "true" ]; then
+    ARGS+=( "--per-asset-v2" )
+fi
+
+# Custom promoted per-asset JSON overrides (if deployed from Backtester Strategy Vault)
+if [ -n "${PER_ASSET_OVERRIDES_JSON}" ]; then
+    ARGS+=( "--per-asset-overrides-json" "${PER_ASSET_OVERRIDES_JSON}" )
+fi
+
+# Explicit MACD Trigger 2 / Two-Tier Polling toggles (when overriding manually)
+if [ "${ENABLE_MACD_TRIGGER2:-}" = "false" ]; then
+    ARGS+=( "--no-enable-macd-trigger2" )
+elif [ "${ENABLE_MACD_TRIGGER2:-}" = "true" ]; then
+    ARGS+=( "--enable-macd-trigger2" )
+fi
+if [ "${ENABLE_TWO_TIER:-}" = "false" ]; then
+    ARGS+=( "--no-two-tier" )
+fi
+
+# Live real-money account opt-in & account ID guard
+if [ "${ALLOW_LIVE_REAL:-false}" = "true" ]; then
+    ARGS+=( "--allow-live-real" )
+fi
+if [ -n "${EXPECTED_ACCOUNT_ID}" ]; then
+    ARGS+=( "--expected-account-id" "${EXPECTED_ACCOUNT_ID}" )
 fi
 
 export PYTHONPATH="/app/src:${PYTHONPATH}"

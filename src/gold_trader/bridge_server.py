@@ -26,6 +26,132 @@ PATH = os.environ.get("WINE_TERMINAL_PATH", r"Z:\app\data\terminal\terminal64.ex
 ENV_PREFIX = os.environ.get("ACCOUNT_PREFIX", "XM_DEMO")
 mt5_lock = threading.RLock()
 
+try:
+    from zoneinfo import ZoneInfo
+    _ATHENS_TZ = ZoneInfo("Europe/Athens")
+except Exception:
+    _ATHENS_TZ = None
+
+_TF_SECONDS_MAP: Dict[str, int] = {
+    "1m": 60,
+    "5m": 300,
+    "15m": 900,
+    "30m": 1800,
+    "1h": 3600,
+    "4h": 14400,
+    "1d": 86400,
+}
+
+
+def _last_sunday_of_month(year: int, month: int) -> datetime:
+    """Return midnight naive datetime of the last Sunday in the given month."""
+    if month == 12:
+        last_day = datetime(year, 12, 31)
+    else:
+        last_day = datetime(year, month + 1, 1) - timedelta(days=1)
+    return last_day - timedelta(days=(last_day.weekday() + 1) % 7)
+
+
+def _mt5_server_ts_to_utc(server_ts: int | float) -> datetime:
+    """
+    Convert an MT5 broker server epoch timestamp (XMGlobal Europe/Athens: UTC+2 / UTC+3 EEST)
+    into a timezone-aware UTC datetime.
+    """
+    env_offset = os.environ.get("BROKER_TZ_OFFSET_HOURS", "").strip()
+    naive_broker = datetime.fromtimestamp(float(server_ts), tz=timezone.utc).replace(tzinfo=None)
+
+    if env_offset:
+        offset = timedelta(hours=float(env_offset))
+        return (naive_broker - offset).replace(tzinfo=timezone.utc)
+
+    if _ATHENS_TZ is not None:
+        try:
+            return naive_broker.replace(tzinfo=_ATHENS_TZ).astimezone(timezone.utc)
+        except Exception:
+            pass
+
+    # Pure-Python Europe/Athens EU DST rule (works inside Wine Python without tzdata)
+    dst_start_local = _last_sunday_of_month(naive_broker.year, 3) + timedelta(hours=3)
+    dst_end_local = _last_sunday_of_month(naive_broker.year, 10) + timedelta(hours=4)
+    offset = timedelta(hours=3) if dst_start_local <= naive_broker < dst_end_local else timedelta(hours=2)
+    return (naive_broker - offset).replace(tzinfo=timezone.utc)
+
+
+def _is_market_expected_open(symbol: str, now_utc: datetime) -> bool:
+    """Return True when the symbol's market should be actively printing bars."""
+    sym_upper = symbol.upper()
+    if "BTC" in sym_upper or "ETH" in sym_upper:
+        return True
+    # Gold / FX weekend closure: Fri 21:00 UTC through Sun 22:10 UTC
+    if (
+        (now_utc.weekday() == 4 and now_utc.hour >= 21)
+        or now_utc.weekday() == 5
+        or (now_utc.weekday() == 6 and (now_utc.hour < 22 or (now_utc.hour == 22 and now_utc.minute < 10)))
+    ):
+        return False
+    return True
+
+
+def _compute_atr14_from_rates(rates: Any) -> float:
+    """Compute simple 14-bar ATR from MT5 structured rates array or dict sequence."""
+    if rates is None or len(rates) < 2:
+        return 0.0
+    window = rates[-15:]
+    trs = []
+    for i in range(1, len(window)):
+        h = float(window[i]["high"])
+        l = float(window[i]["low"])
+        prev_c = float(window[i - 1]["close"])
+        trs.append(max(h - l, abs(h - prev_c), abs(l - prev_c)))
+    return (sum(trs) / len(trs)) if trs else 0.0
+
+
+def _validate_rates_freshness(
+    symbol: str,
+    rates: Any,
+    tf_sec: int,
+    tick: Any = None,
+    now_utc: datetime | None = None,
+) -> str | None:
+    """
+    Validate that MT5 rates are not stale disk cache or divergent from live ticks.
+    Returns an error reason string if invalid, or None when fresh.
+    """
+    if rates is None or len(rates) == 0:
+        return f"Empty rates returned for {symbol}"
+
+    now_dt = now_utc or datetime.now(timezone.utc)
+    latest_server_ts = int(rates[-1]["time"])
+    latest_bar_utc = _mt5_server_ts_to_utc(latest_server_ts)
+    max_age_sec = 2 * tf_sec
+
+    if tick is not None:
+        tick_time = int(getattr(tick, "time", 0) or 0)
+        if tick_time > 0 and (tick_time - latest_server_ts) > max_age_sec:
+            return (
+                f"Latest bar {latest_bar_utc.strftime('%Y-%m-%d %H:%M UTC')} lags live broker tick "
+                f"by {tick_time - latest_server_ts}s (> {max_age_sec}s)"
+            )
+        tick_bid = float(getattr(tick, "bid", 0.0) or 0.0)
+        if tick_bid > 0 and len(rates) >= 15:
+            atr14 = _compute_atr14_from_rates(rates)
+            last_close = float(rates[-1]["close"])
+            if atr14 > 0 and abs(last_close - tick_bid) > 2.0 * atr14:
+                return (
+                    f"Latest bar close {last_close:.2f} diverges from live bid {tick_bid:.2f} "
+                    f"by {abs(last_close - tick_bid):.2f} (> 2*ATR {2.0 * atr14:.2f})"
+                )
+
+    if _is_market_expected_open(symbol, now_dt):
+        wall_age = (now_dt - latest_bar_utc).total_seconds()
+        if wall_age > max_age_sec:
+            return (
+                f"Latest bar {latest_bar_utc.strftime('%Y-%m-%d %H:%M UTC')} is {int(wall_age)}s old "
+                f"(> {max_age_sec}s)"
+            )
+
+    return None
+
 def get_env_credentials():
     prefix = ENV_PREFIX
     login = None
@@ -79,6 +205,24 @@ def ensure_mt5():
     if not mt5.initialize(path=PATH, login=login, password=password, server=server, timeout=60000):
         print(f"[{datetime.now()}] mt5.initialize failed: {mt5.last_error()}", flush=True)
         return False
+    # Allow MT5 terminal to finish broker server handshake and initial bar/tick sync
+    deadline = time.monotonic() + 5.0
+    while time.monotonic() < deadline:
+        try:
+            t_info = mt5.terminal_info()
+            if t_info is not None and getattr(t_info, "connected", False):
+                break
+        except Exception:
+            pass
+        time.sleep(0.25)
+    tick_deadline = time.monotonic() + 2.0
+    while time.monotonic() < tick_deadline:
+        try:
+            if mt5.symbol_info_tick("GOLD") is not None or mt5.symbol_info_tick("BTCUSD") is not None:
+                break
+        except Exception:
+            pass
+        time.sleep(0.25)
     return True
 
 def map_symbol(requested: str) -> str:
@@ -219,7 +363,7 @@ def process_bridge_command(req: Dict[str, Any]) -> Dict[str, Any]:
                         "sl": float(p.sl) if p.sl else None,
                         "tp": float(p.tp) if p.tp else None,
                         "pnl": float(p.profit),
-                        "open_time": datetime.fromtimestamp(p.time, tz=timezone.utc).isoformat(),
+                        "open_time": _mt5_server_ts_to_utc(p.time).isoformat(),
                         "comment": p.comment,
                     })
                 resp = {"status": "SUCCESS", "positions": pos_list}
@@ -240,13 +384,28 @@ def process_bridge_command(req: Dict[str, Any]) -> Dict[str, Any]:
                 "1d": mt5.TIMEFRAME_D1,
             }
             tf = tf_map.get(timeframe_str, mt5.TIMEFRAME_M15)
+            tf_sec = _TF_SECONDS_MAP.get(timeframe_str, 900)
 
             mt5.symbol_select(symbol, True)
             rates = mt5.copy_rates_from_pos(symbol, tf, 0, count)
-            if rates is not None and len(rates) > 0:
+            tick = mt5.symbol_info_tick(symbol)
+            stale_reason = _validate_rates_freshness(symbol, rates, tf_sec, tick=tick) if (rates is not None and len(rates) > 0) else None
+            if stale_reason:
+                time.sleep(0.5)
+                rates = mt5.copy_rates_from_pos(symbol, tf, 0, count)
+                tick = mt5.symbol_info_tick(symbol)
+                stale_reason = _validate_rates_freshness(symbol, rates, tf_sec, tick=tick) if (rates is not None and len(rates) > 0) else stale_reason
+
+            if stale_reason:
+                resp = {
+                    "status": "ERROR",
+                    "error_code": "MT5_STALE_RATES",
+                    "message": f"Rejected stale rates for {symbol} ({timeframe_str}): {stale_reason}",
+                }
+            elif rates is not None and len(rates) > 0:
                 candles_out = []
                 for r in rates:
-                    dt_str = datetime.fromtimestamp(int(r["time"]), tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
+                    dt_str = _mt5_server_ts_to_utc(int(r["time"])).strftime("%Y-%m-%d %H:%M")
                     candles_out.append({
                         "date": dt_str,
                         "open": round(float(r["open"]), 2),
@@ -678,7 +837,7 @@ def process_bridge_command(req: Dict[str, Any]) -> Dict[str, Any]:
                     close_comment = ""
 
                     for d in deals:
-                        deal_dt = datetime.fromtimestamp(d.time, tz=timezone.utc).isoformat()
+                        deal_dt = _mt5_server_ts_to_utc(d.time).isoformat()
                         d_comm = float(getattr(d, "commission", 0.0))
                         d_swap = float(getattr(d, "swap", 0.0))
                         d_prof = float(d.profit)
@@ -736,7 +895,7 @@ def process_bridge_command(req: Dict[str, Any]) -> Dict[str, Any]:
                             "ticket": str(d.ticket),
                             "position_id": str(d.position_id),
                             "order": str(d.order),
-                            "time": datetime.fromtimestamp(d.time, tz=timezone.utc).isoformat(),
+                            "time": _mt5_server_ts_to_utc(d.time).isoformat(),
                             "type": "BUY" if d.type == 0 else "SELL",
                             "entry": int(d.entry),
                             "volume": float(d.volume),

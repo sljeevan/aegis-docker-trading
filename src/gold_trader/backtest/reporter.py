@@ -8,14 +8,68 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from gold_trader.backtest.engine import BacktestResult
 
 
 class BacktestReporter:
     @staticmethod
-    def generate_markdown(result: BacktestResult, json_filename: str) -> str:
+    def _format_validation_markdown(validation: Optional[Dict[str, Any]]) -> str:
+        if not validation:
+            return ""
+        sections: List[str] = []
+        wf = validation.get("walk_forward")
+        if wf and wf.get("folds"):
+            rows = [
+                f"| {f['fold_name']} | {f['trades']} | {f['win_rate_pct']:.1f}% | {f['profit_factor']:.2f} | {f['net_r']:+.1f} R | ${f['net_profit_usd']:+,.2f} | -${f['peak_to_trough_dd_usd']:,.2f} | {f['sharpe_ratio']:.2f} |"
+                for f in wf["folds"]
+            ]
+            wf_badge = "🟢 ALL FOLDS PROFITABLE" if wf.get("all_folds_profitable") else "🟡 MIXED FOLDS"
+            sections.append(
+                "\n---\n\n"
+                f"### 🔁 Walk-Forward Chronological Validation ({wf['profitable_folds']}/{wf['total_folds']} Profitable — {wf_badge})\n"
+                "| Fold | Trades | Win Rate | PF | Net R | Net P&L | Peak-to-Trough DD | Sharpe |\n"
+                "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+                + "\n".join(rows)
+            )
+
+        st = validation.get("stress_test")
+        if st and st.get("scenarios"):
+            rows = [
+                f"| {sc['name']} | {sc['trades']} | {sc['win_rate_pct']:.1f}% | {sc['profit_factor']:.2f} | {sc['net_r']:+.1f} R | ${sc['net_profit_usd']:+,.2f} | -${sc['peak_to_trough_dd_usd']:,.2f} | {'🟢 PASS' if sc['survived_profitable'] else '🔴 FAIL'} |"
+                for sc in st["scenarios"]
+            ]
+            sections.append(
+                "\n---\n\n"
+                "### 🔥 Spread & Slippage Stress Tests\n"
+                "| Scenario | Trades | Win Rate | PF | Net R | Net P&L | Peak-to-Trough DD | Status |\n"
+                "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+                + "\n".join(rows)
+            )
+
+        mc = validation.get("monte_carlo")
+        if mc and mc.get("trials", 0) > 0:
+            sections.append(
+                "\n---\n\n"
+                f"### 🎲 Monte Carlo Bootstrap ({mc['trials']:,} Reshuffled Sequences)\n"
+                "| Metric | Value |\n"
+                "| :--- | :---: |\n"
+                f"| **Profitable Sequences** | **{mc['profitable_pct']:.2f}%** |\n"
+                f"| **Account Ruin Risk (Equity <= $0)** | **{mc['ruin_probability_pct']:.2f}%** |\n"
+                f"| **Median Peak-to-Trough DD (p50)** | **-${mc['p2t_dd_p50_usd']:,.2f}** |\n"
+                f"| **95th Percentile DD (p95)** | **-${mc['p2t_dd_p95_usd']:,.2f}** |\n"
+                f"| **99th Percentile DD (p99)** | **-${mc['p2t_dd_p99_usd']:,.2f}** |\n"
+                f"| **5th Percentile Min Equity** | **${mc['min_equity_p5_usd']:,.2f}** |\n"
+            )
+        return "\n".join(sections)
+
+    @staticmethod
+    def generate_markdown(
+        result: BacktestResult,
+        json_filename: str,
+        validation: Optional[Dict[str, Any]] = None,
+    ) -> str:
         p = result.profile
         c = result.compliance
 
@@ -99,6 +153,7 @@ class BacktestReporter:
 | Month | Trades | Win Rate | Net Gain (R) | Net P&L (USD) |
 | :---: | :---: | :---: | :---: | :---: |
 {monthly_table}
+{BacktestReporter._format_validation_markdown(validation)}
 
 ---
 
@@ -109,7 +164,12 @@ class BacktestReporter:
         return md
 
     @classmethod
-    def save(cls, result: BacktestResult, output_dir: Path) -> Tuple[Path, Path]:
+    def save(
+        cls,
+        result: BacktestResult,
+        output_dir: Path,
+        validation: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[Path, Path]:
         """Save both Markdown and JSON artifacts to output directory."""
         output_dir.mkdir(parents=True, exist_ok=True)
         ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -161,11 +221,13 @@ class BacktestReporter:
             "monthly_breakdown": result.monthly_breakdown,
             "trades": result.trades,
         }
+        if validation is not None:
+            payload["validation"] = validation
 
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2)
 
-        md_content = cls.generate_markdown(result, str(json_path))
+        md_content = cls.generate_markdown(result, str(json_path), validation=validation)
         with open(md_path, "w", encoding="utf-8") as f:
             f.write(md_content)
 

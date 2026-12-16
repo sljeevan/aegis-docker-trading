@@ -6,6 +6,7 @@ and merges tuning overrides cleanly in memory without modifying source files.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -17,13 +18,17 @@ class AccountProfile:
     name: str
     account_prefix: str
     symbols: List[str] = field(default_factory=lambda: ["XAUUSD"])
+    strategy_mode: str = "FLAT_RISK_TOUCH"
+    timeframe: str = "1h"
     starting_balance: float = 1000.0
     risk_mode: str = "FLAT_USD"  # 'FLAT_USD' or 'PERCENT'
     fixed_risk_usd: float = 75.44
     risk_pct: float = 0.40  # In percent, e.g. 0.40 means 0.40% ($400 on $100k)
     min_rr: float = 1.25
     scale_out_r: float = 1.25
+    scale_out_pct: float = 0.50
     runner_trail_buffer: float = 4.50
+    runner_trail_buffer_r: Optional[float] = None
     runner_trail_buffer_mult: float = 1.0
     runner_target_2_multiplier: float = 3.00
     donchian_period: int = 10
@@ -41,8 +46,14 @@ class AccountProfile:
     crypto_trending_ml_min_prob: float = 0.45
     gold_trending_ml_min_prob: Optional[float] = None
     ml_threshold: float = 0.50
+    min_model_cv_auc: float = 0.51
+    ml_required: bool = False
+    ml_failure_policy: str = "FAIL_CLOSED"
     enable_session_filter: bool = True
+    session_start_hour_utc: int = 7
+    session_end_hour_utc: int = 19
     max_daily_trades: int = 6
+    max_daily_loss_usd: Optional[float] = None
     commission_per_lot: float = 0.0
 
     # Production Parity & Discrepancy Elimination Parameters
@@ -53,6 +64,12 @@ class AccountProfile:
     subbar_timeframe: str = "5m"
     one_trade_per_bar: bool = True
     loss_cooldown_bars: int = 1
+    loss_cooldown_minutes: int = 60
+    max_holding_bars: Optional[int] = None
+    enable_macd_trigger2: bool = True
+    allow_tier2_touch: bool = True
+    per_asset_v2: bool = False
+    per_asset_overrides: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     # Prop Firm Compliance Parameters
     is_prop_firm: bool = False
@@ -81,13 +98,33 @@ PROFILE_PRESETS: Dict[str, Dict[str, Any]] = {
     "xm_live": {
         "account_prefix": "XM_LIVE",
         "symbols": ["XAUUSD", "BTCUSD", "ETHUSD"],
+        "strategy_mode": "FLAT_RISK_TOUCH",
+        "timeframe": "1h",
         "starting_balance": 1000.0,
         "risk_mode": "FLAT_USD",
         "fixed_risk_usd": 75.44,
         "min_rr": 1.25,
         "scale_out_r": 1.25,
-        "runner_trail_buffer": 4.50,
-        "runner_target_2_multiplier": 3.00,
+        "scale_out_pct": 0.25,
+        "runner_trail_buffer": 2.25,
+        "runner_target_2_multiplier": 4.00,
+        "max_positions": 2,
+        "max_unhedged_positions": 1,
+        "allow_runner_compounding": True,
+        "require_slope_alignment": True,
+        "enable_ml_filter": False,
+        "crypto_enable_ml_filter": False,
+        "regime_adaptive_ml": True,
+        "regime_chop_threshold": 50.0,
+        "ml_threshold": 0.45,
+        "crypto_trending_ml_min_prob": 0.42,
+        "min_model_cv_auc": 0.51,
+        "ml_required": False,
+        "enable_session_filter": True,
+        "session_start_hour_utc": 7,
+        "session_end_hour_utc": 19,
+        "max_daily_trades": 6,
+        "max_daily_loss_usd": 150.0,
         "commission_per_lot": 0.0,
         "is_prop_firm": False,
         "max_daily_loss_pct": 25.0,  # $250 soft daily stop
@@ -101,6 +138,11 @@ PROFILE_PRESETS: Dict[str, Dict[str, Any]] = {
         "subbar_timeframe": "5m",
         "one_trade_per_bar": True,
         "loss_cooldown_bars": 1,
+        "loss_cooldown_minutes": 60,
+        "max_holding_bars": None,
+        "enable_macd_trigger2": True,
+        "allow_tier2_touch": True,
+        "per_asset_v2": True,
     },
     "ftmo_100k": {
         "account_prefix": "FTMO",
@@ -243,6 +285,12 @@ def load_profile(
             base_data["symbols"] = [s.strip().upper() for s in env_vars["SYMBOLS"].split(",") if s.strip()]
         elif "SYMBOL" in env_vars:
             base_data["symbols"] = [env_vars["SYMBOL"].strip().upper()]
+        if "STRATEGY_MODE" in env_vars:
+            base_data["strategy_mode"] = env_vars["STRATEGY_MODE"].strip()
+        if "TIMEFRAME" in env_vars:
+            base_data["timeframe"] = env_vars["TIMEFRAME"].strip()
+        if "STARTING_BALANCE" in env_vars and env_vars["STARTING_BALANCE"].strip():
+            base_data["starting_balance"] = float(env_vars["STARTING_BALANCE"])
         if "RISK_MODE" in env_vars:
             base_data["risk_mode"] = env_vars["RISK_MODE"].upper()
         if "FIXED_RISK_USD" in env_vars:
@@ -253,10 +301,18 @@ def load_profile(
             base_data["min_rr"] = float(env_vars["MIN_RR"])
         if "SCALE_OUT_R" in env_vars:
             base_data["scale_out_r"] = float(env_vars["SCALE_OUT_R"])
+        if "PARTIAL_SCALE_OUT_PCT" in env_vars:
+            base_data["scale_out_pct"] = float(env_vars["PARTIAL_SCALE_OUT_PCT"])
         if "RUNNER_TRAIL_BUFFER" in env_vars:
             base_data["runner_trail_buffer"] = float(env_vars["RUNNER_TRAIL_BUFFER"])
+        if "RUNNER_TRAIL_BUFFER_R" in env_vars and env_vars["RUNNER_TRAIL_BUFFER_R"].strip():
+            base_data["runner_trail_buffer_r"] = float(env_vars["RUNNER_TRAIL_BUFFER_R"])
         if "RUNNER_TARGET_2_MULTIPLIER" in env_vars:
             base_data["runner_target_2_multiplier"] = float(env_vars["RUNNER_TARGET_2_MULTIPLIER"])
+        if "DONCHIAN_PERIOD" in env_vars:
+            base_data["donchian_period"] = int(env_vars["DONCHIAN_PERIOD"])
+        if "ADX_MIN_THRESHOLD" in env_vars and env_vars["ADX_MIN_THRESHOLD"].strip():
+            base_data["adx_min"] = float(env_vars["ADX_MIN_THRESHOLD"])
         if "MAX_POSITIONS" in env_vars:
             base_data["max_positions"] = int(env_vars["MAX_POSITIONS"])
         if "MAX_UNHEDGED_POSITIONS" in env_vars:
@@ -277,12 +333,35 @@ def load_profile(
             base_data["regime_adx_threshold"] = float(env_vars["REGIME_ADX_THRESHOLD"])
         if "ML_MIN_PROB" in env_vars:
             base_data["ml_threshold"] = float(env_vars["ML_MIN_PROB"])
+        if "MIN_MODEL_CV_AUC" in env_vars:
+            base_data["min_model_cv_auc"] = float(env_vars["MIN_MODEL_CV_AUC"])
+        if "ML_REQUIRED" in env_vars:
+            base_data["ml_required"] = env_vars["ML_REQUIRED"].lower() == "true"
+        if "ML_FAILURE_POLICY" in env_vars:
+            base_data["ml_failure_policy"] = env_vars["ML_FAILURE_POLICY"].upper()
         if "CRYPTO_TRENDING_ML_MIN_PROB" in env_vars:
             base_data["crypto_trending_ml_min_prob"] = float(env_vars["CRYPTO_TRENDING_ML_MIN_PROB"])
         if "GOLD_TRENDING_ML_MIN_PROB" in env_vars and env_vars["GOLD_TRENDING_ML_MIN_PROB"].strip():
             base_data["gold_trending_ml_min_prob"] = float(env_vars["GOLD_TRENDING_ML_MIN_PROB"])
         if "ENABLE_SESSION_FILTER" in env_vars:
             base_data["enable_session_filter"] = env_vars["ENABLE_SESSION_FILTER"].lower() == "true"
+        if "SESSION_START_HOUR_UTC" in env_vars:
+            base_data["session_start_hour_utc"] = int(env_vars["SESSION_START_HOUR_UTC"])
+        if "SESSION_END_HOUR_UTC" in env_vars:
+            base_data["session_end_hour_utc"] = int(env_vars["SESSION_END_HOUR_UTC"])
+        if "MAX_DAILY_TRADES" in env_vars:
+            base_data["max_daily_trades"] = int(env_vars["MAX_DAILY_TRADES"])
+        if "MAX_DAILY_LOSS_USD" in env_vars and env_vars["MAX_DAILY_LOSS_USD"].strip():
+            base_data["max_daily_loss_usd"] = float(env_vars["MAX_DAILY_LOSS_USD"])
+        if "PER_ASSET_V2" in env_vars:
+            base_data["per_asset_v2"] = env_vars["PER_ASSET_V2"].lower() == "true"
+        if "PER_ASSET_OVERRIDES_JSON" in env_vars and env_vars["PER_ASSET_OVERRIDES_JSON"].strip():
+            try:
+                parsed = json.loads(env_vars["PER_ASSET_OVERRIDES_JSON"])
+                if isinstance(parsed, dict):
+                    base_data["per_asset_overrides"] = parsed
+            except Exception:
+                pass
         if "ENABLE_NEWS_GUARD" in env_vars:
             base_data["enable_news_guard"] = env_vars["ENABLE_NEWS_GUARD"].lower() == "true"
         if "NEWS_GUARD_BUFFER_MINUTES" in env_vars:
@@ -296,9 +375,17 @@ def load_profile(
         if "ONE_TRADE_PER_BAR" in env_vars:
             base_data["one_trade_per_bar"] = env_vars["ONE_TRADE_PER_BAR"].lower() == "true"
         if "LOSS_COOLDOWN_MINUTES" in env_vars:
-            base_data["loss_cooldown_bars"] = max(1, int(int(env_vars["LOSS_COOLDOWN_MINUTES"]) / 60))
+            mins = int(env_vars["LOSS_COOLDOWN_MINUTES"])
+            base_data["loss_cooldown_minutes"] = mins
+            base_data["loss_cooldown_bars"] = max(1, int(mins / 60)) if mins > 0 else 0
         elif "LOSS_COOLDOWN_BARS" in env_vars:
-            base_data["loss_cooldown_bars"] = int(env_vars["LOSS_COOLDOWN_BARS"])
+            bars = int(env_vars["LOSS_COOLDOWN_BARS"])
+            base_data["loss_cooldown_bars"] = bars
+            base_data["loss_cooldown_minutes"] = bars * 60
+        if "ENABLE_MACD_TRIGGER2" in env_vars:
+            base_data["enable_macd_trigger2"] = env_vars["ENABLE_MACD_TRIGGER2"].lower() == "true"
+        if "ENABLE_TWO_TIER" in env_vars:
+            base_data["allow_tier2_touch"] = env_vars["ENABLE_TWO_TIER"].lower() == "true"
 
     # Default fallback values if neither preset nor .env provided everything
     base_data.setdefault("name", profile_key)

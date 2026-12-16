@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import signal
@@ -20,7 +21,7 @@ from typing import Optional
 
 from gold_trader.brokers.socket_broker import SocketBroker
 from gold_trader.core.auto_trader import AutoTraderConfig, GoldAutoTrader
-from gold_trader.core.strategy_engine import get_asset_risk_defaults
+from gold_trader.core.strategy_engine import get_asset_risk_defaults, get_per_asset_v2_calibration
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,23 +39,79 @@ def resolve_symbol_ml_filter(symbol: str, enable_ml_filter: bool, crypto_enable_
     return crypto_enable_ml_filter and ("BTC" in sym or "ETH" in sym)
 
 
+def resolve_symbol_runtime_params(symbol: str, args: argparse.Namespace) -> dict:
+    """Resolve effective per-symbol Donchian, ADX, trailing, two-tier, and MACD T2 settings."""
+    is_eth = "ETH" in symbol.upper()
+    defaults = get_asset_risk_defaults(symbol)
+
+    if getattr(args, "per_asset_v2", False):
+        v2 = get_per_asset_v2_calibration(symbol)
+        resolved = {
+            "donchian_period": int(v2["donchian_period"]),
+            "adx_min_threshold": float(args.adx_min_threshold) if args.adx_min_threshold is not None else float(v2["adx_min_threshold"]),
+            "runner_trail_buffer_usd": float(v2["runner_trail_buffer_usd"]),
+            "enable_two_tier_polling": bool(v2["enable_two_tier_polling"]),
+            "enable_macd_trigger2": bool(v2["enable_macd_trigger2"]),
+        }
+    else:
+        default_trail = defaults["trail_buffer_usd"]
+        adx_thresh = (
+            args.adx_min_threshold
+            if args.adx_min_threshold is not None
+            else (22.0 if is_eth else None)
+        )
+        trail_buffer_usd = (
+            default_trail if args.runner_trail_buffer == 4.50 else args.runner_trail_buffer
+        )
+        resolved = {
+            "donchian_period": int(args.donchian_period),
+            "adx_min_threshold": adx_thresh,
+            "runner_trail_buffer_usd": float(trail_buffer_usd),
+            "enable_two_tier_polling": bool(args.enable_two_tier),
+            "enable_macd_trigger2": bool(getattr(args, "enable_macd_trigger2", True)),
+        }
+
+    raw_ov = getattr(args, "per_asset_overrides_json", None)
+    if raw_ov:
+        try:
+            ov_map = json.loads(raw_ov) if isinstance(raw_ov, str) else raw_ov
+            sym_ov = ov_map.get(symbol.upper()) or ov_map.get(symbol) or {}
+            if "donchian_period" in sym_ov and sym_ov["donchian_period"] is not None:
+                resolved["donchian_period"] = int(sym_ov["donchian_period"])
+            if "adx_min" in sym_ov:
+                val = sym_ov["adx_min"]
+                resolved["adx_min_threshold"] = float(val) if (val is not None and float(val) > 0) else None
+            elif "adx_min_threshold" in sym_ov:
+                val = sym_ov["adx_min_threshold"]
+                resolved["adx_min_threshold"] = float(val) if (val is not None and float(val) > 0) else None
+            if "runner_trail_buffer" in sym_ov and sym_ov["runner_trail_buffer"] is not None:
+                resolved["runner_trail_buffer_usd"] = float(sym_ov["runner_trail_buffer"])
+            if "runner_trail_buffer_pct" in sym_ov and sym_ov["runner_trail_buffer_pct"] is not None:
+                resolved["runner_trail_buffer_pct"] = float(sym_ov["runner_trail_buffer_pct"])
+            if "min_sl_pct" in sym_ov and sym_ov["min_sl_pct"] is not None:
+                resolved["min_sl_pct"] = float(sym_ov["min_sl_pct"])
+            if "allow_tier2_touch" in sym_ov and sym_ov["allow_tier2_touch"] is not None:
+                resolved["enable_two_tier_polling"] = bool(sym_ov["allow_tier2_touch"])
+            if "enable_macd_trigger2" in sym_ov and sym_ov["enable_macd_trigger2"] is not None:
+                resolved["enable_macd_trigger2"] = bool(sym_ov["enable_macd_trigger2"])
+        except Exception as exc:
+            logger.warning("Ignoring malformed per_asset_overrides_json for %s: %s", symbol, exc)
+
+    return resolved
+
+
 def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optional[threading.Event] = None, is_multi: bool = False):
     prefix_tag = f"[{symbol}] " if is_multi else ""
     is_btc = "BTC" in symbol.upper()
     is_eth = "ETH" in symbol.upper()
 
-    # Asset-specific calibration defaults
-    defaults = get_asset_risk_defaults(symbol)
-    default_trail = defaults["trail_buffer_usd"]
-    adx_thresh = (
-        args.adx_min_threshold
-        if args.adx_min_threshold is not None
-        else (22.0 if is_eth else None)
-    )
-
-    trail_buffer_usd = (
-        default_trail if args.runner_trail_buffer == 4.50 else args.runner_trail_buffer
-    )
+    # Asset-specific calibration defaults (or Per-Asset V2 overrides when enabled)
+    sym_params = resolve_symbol_runtime_params(symbol, args)
+    adx_thresh = sym_params["adx_min_threshold"]
+    trail_buffer_usd = sym_params["runner_trail_buffer_usd"]
+    sym_donchian_period = sym_params["donchian_period"]
+    sym_enable_two_tier = sym_params["enable_two_tier_polling"]
+    sym_enable_macd_t2 = sym_params["enable_macd_trigger2"]
 
     # Session filter & Scale-Out R calibration
     # Gold trades London/NY liquid hours (07:00-19:00 UTC); Crypto (BTC/ETH) trades 24/7 unconstrained
@@ -117,7 +174,7 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
         scan_interval_seconds=args.interval_seconds,
         active_interval_seconds=args.active_interval_seconds,
         enable_adaptive_dual_speed=args.adaptive_dual_speed,
-        enable_two_tier_polling=args.enable_two_tier,
+        enable_two_tier_polling=sym_enable_two_tier,
         micro_polling_interval_seconds=args.micro_interval,
         auto_execute=not args.dry_run,
         trail_to_breakeven_at_t1=True,
@@ -126,16 +183,20 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
         use_pullback_limit=args.use_pullback_limit,
         pullback_discount_pips=args.pullback_discount_pips,
         max_daily_trades=args.max_daily_trades,
+        max_daily_loss_usd=getattr(args, "max_daily_loss_usd", None),
         session_filter=sym_session_filter,
-        donchian_period=args.donchian_period,
+        donchian_period=sym_donchian_period,
         trend_filter_ema=args.trend_filter_ema,
         trigger_mode=args.trigger_mode,
+        enable_macd_trigger2=sym_enable_macd_t2,
         enable_partial_scale_out=args.enable_partial_scale_out,
         partial_scale_out_pct=args.partial_scale_out_pct,
         scale_out_r=sym_scale_out_r,
         enable_runner_trailing=args.enable_runner_trailing,
         runner_trail_buffer_r=args.runner_trail_buffer_r,
         runner_trail_buffer_usd=trail_buffer_usd,
+        runner_trail_buffer_pct=sym_params.get("runner_trail_buffer_pct"),
+        min_sl_pct=sym_params.get("min_sl_pct"),
         runner_target_2_multiplier=args.runner_target_2_multiplier,
         enable_news_catalyst_guard=args.enable_news_catalyst_guard,
         news_guard_buffer_minutes=args.news_guard_buffer_minutes,
@@ -152,6 +213,8 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
         ladder_state_file=args.ladder_state_file,
         db_path=sym_db,
         order_tag=sym_order_tag,
+        allow_live_real=args.allow_live_real,
+        expected_account_id=args.expected_account_id,
     )
 
     trader = GoldAutoTrader(broker=SocketBroker(port=args.bridge_port), config_override=cfg)
@@ -159,18 +222,25 @@ def run_symbol_daemon(symbol: str, args: argparse.Namespace, stop_event: Optiona
     logger.info("=" * 60)
     logger.info(f"🚀 {prefix_tag}24/7 Autonomous {cfg.symbol} Trading Engine Initialized")
     logger.info(f"   {prefix_tag}Mode: {cfg.mode} | Symbol: {cfg.symbol} | Timeframe: {cfg.timeframe} | Min R:R: {cfg.min_risk_reward:.2f}R")
-    logger.info(f"   {prefix_tag}Donchian: {cfg.donchian_period} | Filter: {cfg.trend_filter_ema} EMA | Trigger: {cfg.trigger_mode}")
+    logger.info(f"   {prefix_tag}Donchian: {cfg.donchian_period} | Filter: {cfg.trend_filter_ema} EMA | Trigger: {cfg.trigger_mode} | MACD T2: {cfg.enable_macd_trigger2}")
     logger.info(f"   {prefix_tag}Risk Per Trade: {cfg.risk_pct_per_trade}% | Min Quality: {cfg.min_quality_score}/100")
     logger.info(f"   {prefix_tag}Bar Lock: {cfg.one_trade_per_bar} | Loss Cooldown: {cfg.loss_cooldown_minutes}m")
-    logger.info(f"   {prefix_tag}Daily Trade Cap: {cfg.max_daily_trades} | Session Filter: {cfg.session_filter}")
+    loss_cap_desc = f"${cfg.max_daily_loss_usd:.2f}" if cfg.max_daily_loss_usd is not None else "None"
+    logger.info(f"   {prefix_tag}Daily Trade Cap: {cfg.max_daily_trades} | Daily Loss Cap: {loss_cap_desc} | Session Filter: {cfg.session_filter}")
     logger.info(f"   {prefix_tag}News Catalyst Guard (OpenBB): {cfg.enable_news_catalyst_guard} (±{cfg.news_guard_buffer_minutes}m buffer)")
     logger.info(f"   {prefix_tag}ML Meta-Labeling Filter: {cfg.enable_ml_filter} (Regime Adaptive: {cfg.regime_adaptive_ml}, Min Win Prob: {cfg.ml_min_probability:.1%}, Trend Prob: {cfg.trending_ml_min_probability}, Dynamic Sizing: {cfg.ml_dynamic_sizing})")
     logger.info(f"   {prefix_tag}Regime Safeguards: ADX Filter: {cfg.adx_min_threshold} | 50 EMA Slope Alignment: {cfg.require_slope_alignment}")
     logger.info(f"   {prefix_tag}Auto Execute: {cfg.auto_execute} | Max Open: {cfg.max_open_positions}")
     logger.info(f"   {prefix_tag}Partial Scale-Out: {cfg.enable_partial_scale_out} ({int(cfg.partial_scale_out_pct*100)}% @ {cfg.scale_out_r:.2f}R)")
-    trail_desc = f"{cfg.runner_trail_buffer_r:.2f}R Dynamic" if cfg.runner_trail_buffer_r is not None else f"${cfg.runner_trail_buffer_usd:.2f} Fixed"
+    if cfg.runner_trail_buffer_pct is not None and cfg.runner_trail_buffer_pct > 0:
+        trail_desc = f"{cfg.runner_trail_buffer_pct:.2f}% Dynamic"
+    elif cfg.runner_trail_buffer_r is not None:
+        trail_desc = f"{cfg.runner_trail_buffer_r:.2f}R Dynamic"
+    else:
+        trail_desc = f"${cfg.runner_trail_buffer_usd:.2f} Fixed"
     logger.info(f"   {prefix_tag}Runner Trailing: {cfg.enable_runner_trailing} (Buffer: {trail_desc} | T2: {cfg.runner_target_2_multiplier:.2f}R)")
-    logger.info(f"   {prefix_tag}Polling Cycle: Two-Tier High-Velocity (Tier 1 Macro: {cfg.scan_interval_seconds}s | Tier 2 Micro: {cfg.micro_polling_interval_seconds}s | In-Trade: {cfg.active_interval_seconds}s)")
+    poll_mode = "Two-Tier High-Velocity" if cfg.enable_two_tier_polling else "Macro Only"
+    logger.info(f"   {prefix_tag}Polling Cycle: {poll_mode} (Two-Tier: {cfg.enable_two_tier_polling} | Tier 1 Macro: {cfg.scan_interval_seconds}s | Tier 2 Micro: {cfg.micro_polling_interval_seconds}s | In-Trade: {cfg.active_interval_seconds}s)")
     logger.info(f"🎯 {prefix_tag}Execution Sizing: FLAT RISK (Compounding Strategy Removed)")
     logger.info(f"   {prefix_tag}Capital Baseline: $1,000.00 | Fixed Risk: ${cfg.fixed_risk_usd:.2f} per trade")
     logger.info(f"   {prefix_tag}Expected Target 1 Gain: +${cfg.fixed_risk_usd * cfg.min_risk_reward:.2f} ({cfg.min_risk_reward:.2f}R)")
@@ -358,6 +428,7 @@ def main():
     parser.add_argument("--use-pullback-limit", action=argparse.BooleanOptionalAction, default=False, help="Execute via Pullback Limit order")
     parser.add_argument("--pullback-discount-pips", type=float, default=0.0, help="Pips discount into EMA Value Zone (default: 0.0)")
     parser.add_argument("--max-daily-trades", type=int, default=6, help="Maximum trades executed per calendar day (default: 6)")
+    parser.add_argument("--max-daily-loss-usd", type=float, default=None, help="Optional daily realized loss limit in USD per symbol (default: None)")
     parser.add_argument("--session-filter", action=argparse.BooleanOptionalAction, default=True, help="Restrict entries to 07:00-19:00 UTC London/NY hours")
     parser.add_argument("--enable-partial-scale-out", action=argparse.BooleanOptionalAction, default=True, help="Enable 50%% scale-out at Target 1 (+1.0R)")
     parser.add_argument("--partial-scale-out-pct", type=float, default=0.50, help="Partial scale-out percentage (default: 0.50)")
@@ -386,7 +457,12 @@ def main():
     parser.add_argument("--bridge-port", type=int, default=8888, help="TCP port of the MT5 Socket Bridge (default: 8888)")
     parser.add_argument("--enable-two-tier", action="store_true", default=True, help="Enable Two-Tier 1-second high-velocity tick polling (default: True)")
     parser.add_argument("--no-two-tier", dest="enable_two_tier", action="store_false", help="Disable Two-Tier polling")
+    parser.add_argument("--enable-macd-trigger2", action=argparse.BooleanOptionalAction, default=True, help="Enable Trigger 2 MACD Momentum Continuation entries (default: True)")
+    parser.add_argument("--per-asset-v2", action=argparse.BooleanOptionalAction, default=False, help="Apply calibrated XM_LIVE_PER_ASSET_V2 overrides per symbol (default: False)")
+    parser.add_argument("--per-asset-overrides-json", default=None, help="Optional JSON object mapping symbol -> per-asset parameter overrides")
     parser.add_argument("--micro-interval", type=float, default=1.0, help="Micro polling interval in seconds for Tier 2 (default: 1.0s)")
+    parser.add_argument("--allow-live-real", action=argparse.BooleanOptionalAction, default=False, help="Explicit opt-in to allow automated execution on LIVE real-money accounts (default: False)")
+    parser.add_argument("--expected-account-id", default=None, help="Optional expected MT5 account ID guard; blocks execution if connected account differs")
 
     args = parser.parse_args()
 

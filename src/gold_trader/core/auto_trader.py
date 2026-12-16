@@ -29,6 +29,7 @@ from gold_trader.core.strategy_engine import (
     generate_donchian_momentum_hybrid_setup,
     generate_gold_trade_setup,
     get_asset_risk_defaults,
+    resolve_effective_min_sl,
 )
 from gold_trader.core.telegram_notifier import TelegramNotifier
 
@@ -70,6 +71,7 @@ class AutoTraderConfig:
     use_pullback_limit: bool = True
     pullback_discount_pips: float = 8.0
     max_daily_trades: int = 4
+    max_daily_loss_usd: Optional[float] = None
     session_filter: bool = True
     session_start_hour_utc: int = 7
     session_end_hour_utc: int = 19
@@ -82,6 +84,8 @@ class AutoTraderConfig:
     enable_runner_trailing: bool = True
     runner_trail_buffer_usd: float = 4.50
     runner_trail_buffer_r: Optional[float] = None  # Fixed USD trailing buffer active by default ($4.50 Gold, $350 BTC, $10 ETH)
+    runner_trail_buffer_pct: Optional[float] = None  # Percentage of entry price trailing buffer (e.g. 0.20 = 0.20%)
+    min_sl_pct: Optional[float] = None  # Optional percentage-based minimum SL floor (e.g. 1.0 = 1.0% of price)
     runner_target_2_multiplier: float = 3.00
     enable_news_catalyst_guard: bool = True
     news_guard_buffer_minutes: int = 15
@@ -91,6 +95,7 @@ class AutoTraderConfig:
     regime_adx_threshold: Optional[float] = None
     trending_ml_min_probability: Optional[float] = None
     ml_min_probability: float = 0.50
+    min_model_cv_auc: float = 0.51
     ml_dynamic_sizing: bool = False
     ml_model_path: Optional[str] = None
     ml_required: bool = False
@@ -98,6 +103,7 @@ class AutoTraderConfig:
     require_broker: bool = True
     adx_min_threshold: Optional[float] = None
     require_slope_alignment: bool = True
+    enable_macd_trigger2: bool = True
     allow_live_real: bool = False
     expected_account_id: Optional[str] = None
     trade_cap_failure_policy: Literal["FAIL_CLOSED", "FAIL_OPEN"] = "FAIL_CLOSED"
@@ -154,6 +160,8 @@ class GoldAutoTrader:
             enable_ml_filter=(self.config.enable_ml_filter or self.config.ml_required) and not self.config.regime_adaptive_ml,
             min_win_probability=self.config.ml_min_probability,
             runner_t2_multiplier=self.config.runner_target_2_multiplier,
+            enable_macd_trigger2=self.config.enable_macd_trigger2,
+            min_sl_pct=self.config.min_sl_pct,
             broker=self.broker,
             broker_port=getattr(self.broker, "port", None),
         )
@@ -241,10 +249,10 @@ class GoldAutoTrader:
                 }
             def record_trade_result(self, *args, **kwargs):
                 return {"status": "SUCCESS", "mode": "FLAT_RISK"}
-            def calculate_bracket_order(self, current_price: float, direction: str = "BUY", symbol: str = "XAUUSD", atr: Optional[float] = None, rr_ratio: float = 1.25, **kwargs):
+            def calculate_bracket_order(self, current_price: float, direction: str = "BUY", symbol: str = "XAUUSD", atr: Optional[float] = None, rr_ratio: float = 1.25, min_sl_pts: float = 0.0, **kwargs):
                 defaults = get_asset_risk_defaults(symbol)
                 contract_size = defaults["contract_size"]
-                min_sl = defaults["min_sl_dist"]
+                min_sl = float(min_sl_pts) if min_sl_pts and min_sl_pts > 0 else defaults["min_sl_dist"]
                 sl_dist = max(round(1.5 * (atr or min_sl), 2), min_sl)
                 raw_lots = self.fixed_risk_usd / (sl_dist * contract_size)
                 lots = max(defaults["min_lot"], round(raw_lots, 2))
@@ -392,7 +400,7 @@ class GoldAutoTrader:
         if getattr(self, "telemetry", None) and acct:
             try:
                 eq = float(acct.get("equity", balance))
-                unrealized = round(eq - balance, 2)
+                unrealized = round(sum(float(p.get("profit", p.get("pnl", 0.0))) for p in open_positions), 2)
                 today_realized = 0.0
                 try:
                     with self._db_connection() as conn:
@@ -813,7 +821,12 @@ class GoldAutoTrader:
         if getattr(self, "telemetry", None) and acct:
             try:
                 eq = float(acct.get("equity", balance))
-                unrealized = round(eq - balance, 2)
+                if acct.get("profit") is not None:
+                    unrealized = round(float(acct.get("profit", 0.0)), 2)
+                elif float(acct.get("margin", 0.0)) == 0.0 and not self.tracked_positions:
+                    unrealized = 0.0
+                else:
+                    unrealized = round(eq - balance, 2)
                 today_realized = 0.0
                 try:
                     with self._db_connection() as conn:
@@ -890,6 +903,8 @@ class GoldAutoTrader:
             enable_ml_filter=(self.config.enable_ml_filter or self.config.ml_required) and not self.config.regime_adaptive_ml,
             min_win_probability=self.config.ml_min_probability,
             runner_t2_multiplier=self.config.runner_target_2_multiplier,
+            enable_macd_trigger2=self.config.enable_macd_trigger2,
+            min_sl_pct=self.config.min_sl_pct,
             broker=self.broker,
             broker_port=getattr(self.broker, "port", None),
         )
@@ -1128,6 +1143,12 @@ class GoldAutoTrader:
                 f"Daily Trade Cap Reached: {daily_trades_count} trades executed today >= max {self.config.max_daily_trades}. Capital preserved."
             )
 
+        # Check Daily Loss Circuit Breaker (Halt new entries for UTC day once realized loss hits cap)
+        if self.config.max_daily_loss_usd and self.config.max_daily_loss_usd > 0:
+            daily_loss_reason = self._check_daily_loss_breaker(today_date_str)
+            if daily_loss_reason:
+                rejection_reasons.append(daily_loss_reason)
+
         # Check News Catalyst Guard (Pause entries around high-impact macroeconomic releases via OpenBB)
         if self.config.enable_news_catalyst_guard and action in ("BUY", "SELL"):
             try:
@@ -1153,65 +1174,24 @@ class GoldAutoTrader:
             setup["market_regime"] = regime_info
 
         if use_ml_gate and action in ("BUY", "SELL"):
-            ml_failed = False
-            ml_failure_reason = ""
-            try:
-                from gold_trader.core.ml_filter import GoldMLPredictor
-                predictor = GoldMLPredictor(model_path=self.config.ml_model_path, symbol=symbol)
-                if candles_eval is None:
-                    candles_eval = fetch_gold_candles(
-                        symbol,
-                        period="1mo",
-                        interval=self.config.timeframe,
-                        require_broker=self.config.require_broker,
-                        broker=self.broker,
-                        broker_port=getattr(self.broker, "port", None),
-                    )
-                if not candles_eval or len(candles_eval) < 200:
-                    ml_failed = True
-                    ml_failure_reason = f"ML_UNAVAILABLE: Insufficient history ({len(candles_eval) if candles_eval else 0} bars < 200 required)."
-                else:
-                    ml_eval = predictor.predict_trade_probability(
-                        candles_eval,
-                        direction=action,
-                        min_probability_threshold=eff_ml_threshold,
-                        use_closed_bar=True,
-                    )
-                    if "error" in ml_eval or ml_eval.get("status") == "ERROR":
-                        ml_failed = True
-                        ml_failure_reason = f"ML_UNAVAILABLE: {ml_eval.get('error', 'Prediction error')}"
-                    else:
-                        setup["ml_filter"] = ml_eval
-                        prob_win = float(ml_eval.get("probability_win", 0.50))
-                        is_high_conv = bool(ml_eval.get("is_high_conviction", False))
-                        lot_mult = float(ml_eval.get("recommended_lot_multiplier", 1.0))
-
-                        if not is_high_conv:
-                            regime_tag = f" [Regime: {regime_info['regime']}]" if regime_info else ""
-                            rejection_reasons.append(
-                                f"ML Filter Gate{regime_tag}: Win probability {prob_win:.1%} < minimum threshold "
-                                f"{eff_ml_threshold:.1%}. Skipping low-probability setup to preserve capital."
-                            )
-                        else:
-                            logger.info(
-                                f"🤖 ML Gate Approved: Win Probability {prob_win:.1%} >= {eff_ml_threshold:.1%} "
-                                f"({ml_eval.get('recommendation', 'APPROVED')})"
-                            )
-                            if self.config.ml_dynamic_sizing and lot_mult > 0:
-                                old_lots = suggested_lots
-                                suggested_lots = max(0.01, round(suggested_lots * lot_mult, 2))
-                                logger.info(f"🤖 ML Dynamic Sizing: Scaled lots {old_lots} -> {suggested_lots} (x{lot_mult:.2f})")
-            except Exception as ml_err:
-                ml_failed = True
-                ml_failure_reason = f"ML_UNAVAILABLE: Prediction exception: {ml_err}"
-                logger.error("ML Filter gate evaluation error: %s", ml_err)
-
-            if ml_failed:
-                if self.config.ml_required or self.config.ml_failure_policy == "FAIL_CLOSED":
-                    rejection_reasons.append(ml_failure_reason)
-                    logger.warning("🛡️ ML Filter FAIL_CLOSED engaged: %s. Order blocked.", ml_failure_reason)
-                else:
-                    logger.warning("ML Filter FAIL_OPEN engaged: %s. Permitting trade under optional mode.", ml_failure_reason)
+            ml_outcome = self._evaluate_ml_gate(
+                symbol=symbol,
+                action=action,
+                eff_ml_threshold=eff_ml_threshold,
+                candles_eval=candles_eval,
+                regime_info=regime_info,
+            )
+            if ml_outcome.get("ml_eval"):
+                ml_eval = ml_outcome["ml_eval"]
+                setup["ml_filter"] = ml_eval
+            if ml_outcome.get("rejection_reason"):
+                rejection_reasons.append(ml_outcome["rejection_reason"])
+            elif ml_outcome.get("approved") and self.config.ml_dynamic_sizing:
+                lot_mult = float(ml_outcome.get("lot_mult", 1.0))
+                if lot_mult > 0:
+                    old_lots = suggested_lots
+                    suggested_lots = max(0.01, round(suggested_lots * lot_mult, 2))
+                    logger.info(f"🤖 ML Dynamic Sizing: Scaled lots {old_lots} -> {suggested_lots} (x{lot_mult:.2f})")
 
         # 6. Make Final Decision & Execute
         if rejection_reasons:
@@ -1302,7 +1282,7 @@ class GoldAutoTrader:
                         if candle_time:
                             self.last_trade_bar = str(candle_time)
                             self._save_state("last_trade_bar", str(candle_time))
-                            logger.info(f"🔒 Bar Lock engaged for 15m candle bar: {candle_time}")
+                            logger.info(f"🔒 Bar Lock engaged for {self.config.timeframe} candle bar: {candle_time}")
                         
                         default_sl_d = get_asset_risk_defaults(symbol)["min_sl_dist"]
                         trade_risk_d = max(abs(filled_price - sl), default_sl_d) if sl else default_sl_d
@@ -1504,6 +1484,120 @@ class GoldAutoTrader:
 
         return False, 0.0, regime_info, candles_eval
 
+    def _check_daily_loss_breaker(self, today_date_str: str) -> Optional[str]:
+        """Return rejection reason if realized UTC daily PnL has breached -max_daily_loss_usd."""
+        limit = abs(float(self.config.max_daily_loss_usd or 0.0))
+        if limit <= 0:
+            return None
+        try:
+            with self._db_connection() as conn:
+                row = conn.execute(
+                    "SELECT COALESCE(SUM(pnl), 0.0) FROM trade_executions WHERE status = 'CLOSED' AND close_time LIKE ?",
+                    (f"{today_date_str}%",),
+                ).fetchone()
+                realized_today = float(row[0]) if row else 0.0
+        except Exception as e:
+            logger.error("Failed to query daily realized PnL: %s", e)
+            if self.config.trade_cap_failure_policy == "FAIL_CLOSED":
+                return "Guard Unavailable: Failed to verify daily loss circuit breaker."
+            return None
+
+        if realized_today <= -limit:
+            return (
+                f"Daily Loss Circuit Breaker: Realized PnL today (${realized_today:+.2f}) "
+                f"<= -${limit:.2f}. Pausing entries until next UTC day."
+            )
+        return None
+
+    def _evaluate_ml_gate(
+        self,
+        symbol: str,
+        action: str,
+        eff_ml_threshold: float,
+        candles_eval: Optional[List[Dict[str, Any]]] = None,
+        regime_info: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Evaluate the ML win-probability gate for an entry candidate.
+        Automatically bypasses gating when a non-required model has out-of-sample
+        CV AUC below config.min_model_cv_auc (prevents gating on coin-flip models).
+        """
+        ml_failed = False
+        ml_failure_reason = ""
+        try:
+            from gold_trader.core.ml_filter import GoldMLPredictor
+            predictor = GoldMLPredictor(model_path=self.config.ml_model_path, symbol=symbol)
+
+            avg_auc = predictor.metadata.get("avg_auc") if isinstance(predictor.metadata, dict) else None
+            if (
+                not self.config.ml_required
+                and avg_auc is not None
+                and float(avg_auc) < float(self.config.min_model_cv_auc)
+            ):
+                logger.warning(
+                    "ML Gate bypassed for %s: trained model CV AUC %.3f < %.3f (insufficient out-of-sample edge).",
+                    symbol,
+                    float(avg_auc),
+                    float(self.config.min_model_cv_auc),
+                )
+                return {"approved": True, "bypassed": True, "prob_win": 0.50, "lot_mult": 1.0}
+
+            if candles_eval is None:
+                candles_eval = fetch_gold_candles(
+                    symbol,
+                    period="1mo",
+                    interval=self.config.timeframe,
+                    require_broker=self.config.require_broker,
+                    broker=self.broker,
+                    broker_port=getattr(self.broker, "port", None),
+                )
+            if not candles_eval or len(candles_eval) < 200:
+                ml_failed = True
+                ml_failure_reason = (
+                    f"ML_UNAVAILABLE: Insufficient history ({len(candles_eval) if candles_eval else 0} bars < 200 required)."
+                )
+            else:
+                ml_eval = predictor.predict_trade_probability(
+                    candles_eval,
+                    direction=action,
+                    min_probability_threshold=eff_ml_threshold,
+                    use_closed_bar=True,
+                )
+                if "error" in ml_eval or ml_eval.get("status") == "ERROR":
+                    ml_failed = True
+                    ml_failure_reason = f"ML_UNAVAILABLE: {ml_eval.get('error', 'Prediction error')}"
+                else:
+                    prob_win = float(ml_eval.get("probability_win", 0.50))
+                    is_high_conv = bool(ml_eval.get("is_high_conviction", False))
+                    lot_mult = float(ml_eval.get("recommended_lot_multiplier", 1.0))
+                    if not is_high_conv:
+                        regime_tag = f" [Regime: {regime_info['regime']}]" if regime_info else ""
+                        return {
+                            "approved": False,
+                            "ml_eval": ml_eval,
+                            "prob_win": prob_win,
+                            "rejection_reason": (
+                                f"ML Filter Gate{regime_tag}: Win probability {prob_win:.1%} < minimum threshold "
+                                f"{eff_ml_threshold:.1%}. Skipping low-probability setup to preserve capital."
+                            ),
+                        }
+                    logger.info(
+                        f"🤖 ML Gate Approved: Win Probability {prob_win:.1%} >= {eff_ml_threshold:.1%} "
+                        f"({ml_eval.get('recommendation', 'APPROVED')})"
+                    )
+                    return {"approved": True, "ml_eval": ml_eval, "prob_win": prob_win, "lot_mult": lot_mult}
+        except Exception as ml_err:
+            ml_failed = True
+            ml_failure_reason = f"ML_UNAVAILABLE: Prediction exception: {ml_err}"
+            logger.error("ML Filter gate evaluation error: %s", ml_err)
+
+        if ml_failed:
+            if self.config.ml_required or self.config.ml_failure_policy == "FAIL_CLOSED":
+                logger.warning("🛡️ ML Filter FAIL_CLOSED engaged: %s. Order blocked.", ml_failure_reason)
+                return {"approved": False, "rejection_reason": ml_failure_reason}
+            logger.warning("ML Filter FAIL_OPEN engaged: %s. Permitting trade under optional mode.", ml_failure_reason)
+        return {"approved": True, "prob_win": 0.50, "lot_mult": 1.0}
+
     def _check_and_arm_setup(self, setup: Dict[str, Any], balance: float) -> Optional[Dict[str, Any]]:
         """
         Evaluate if a pending Donchian breakout touch setup can be armed for Tier 2 1-second micro-loop execution.
@@ -1586,6 +1680,10 @@ class GoldAutoTrader:
         if self.config.max_daily_trades > 0 and daily_trades_count >= self.config.max_daily_trades:
             return None
 
+        if self.config.max_daily_loss_usd and self.config.max_daily_loss_usd > 0:
+            if self._check_daily_loss_breaker(today_date_str):
+                return None
+
         # 5. News Catalyst Guard
         if self.config.enable_news_catalyst_guard:
             try:
@@ -1613,38 +1711,22 @@ class GoldAutoTrader:
 
         # 8. ML Filter Gatekeeper (static or regime-adaptive)
         ml_prob = 0.50
-        use_ml_gate, eff_ml_threshold, _, candles_eval = self._resolve_effective_ml_gate()
+        use_ml_gate, eff_ml_threshold, regime_info, candles_eval = self._resolve_effective_ml_gate()
         if use_ml_gate:
-            try:
-                from gold_trader.core.ml_filter import GoldMLPredictor
-                predictor = GoldMLPredictor(model_path=self.config.ml_model_path, symbol=symbol)
-                if candles_eval is None:
-                    candles_eval = fetch_gold_candles(
-                        symbol,
-                        period="1mo",
-                        interval=self.config.timeframe,
-                        require_broker=self.config.require_broker,
-                        broker=self.broker,
-                        broker_port=getattr(self.broker, "port", None),
-                    )
-                if not candles_eval or len(candles_eval) < 200:
-                    return None
-                ml_eval = predictor.predict_trade_probability(
-                    candles_eval,
-                    direction=cand_action,
-                    min_probability_threshold=eff_ml_threshold,
-                    use_closed_bar=True,
-                )
-                if ml_eval.get("status") == "ERROR" or not ml_eval.get("is_high_conviction"):
-                    return None
-                ml_prob = float(ml_eval.get("probability_win", 0.50))
-            except Exception:
-                if self.config.ml_required or self.config.ml_failure_policy == "FAIL_CLOSED":
-                    return None
+            ml_outcome = self._evaluate_ml_gate(
+                symbol=symbol,
+                action=cand_action,
+                eff_ml_threshold=eff_ml_threshold,
+                candles_eval=candles_eval,
+                regime_info=regime_info,
+            )
+            if not ml_outcome.get("approved"):
+                return None
+            ml_prob = float(ml_outcome.get("prob_win", 0.50))
 
         # 9. Stop Loss & Target Distance
         defaults = get_asset_risk_defaults(symbol)
-        min_pts = defaults["min_sl_dist"]
+        min_pts = resolve_effective_min_sl(defaults["min_sl_dist"], trig_price, self.config.min_sl_pct)
         atr_val = float(setup_details.get("atr") or min_pts)
         sl_dist = max(1.5 * atr_val, min_pts)
         tp1_dist = sl_dist * self.config.min_risk_reward
@@ -1868,7 +1950,7 @@ class GoldAutoTrader:
                 is_eth = "ETH" in symbol.upper()
                 defaults = get_asset_risk_defaults(symbol)
                 contract_size = defaults["contract_size"]
-                default_sl_dist = defaults["min_sl_dist"]
+                default_sl_dist = resolve_effective_min_sl(defaults["min_sl_dist"], open_price, self.config.min_sl_pct)
                 be_offset = defaults["be_offset"]
 
                 tracked = self.tracked_positions.get(ticket)
@@ -1908,8 +1990,10 @@ class GoldAutoTrader:
                 initial_sl = float(tracked.get("initial_stop_loss") or tracked.get("stop_loss") or sl or (open_price - default_sl_dist if side == "BUY" else open_price + default_sl_dist))
                 initial_risk_dist = float(tracked.get("initial_risk_distance") or max(abs(open_price - initial_sl), default_sl_dist))
 
-                # Dynamic 0.5R Trailing Stop Buffer calculation
-                if self.config.runner_trail_buffer_r is not None and self.config.runner_trail_buffer_r > 0:
+                # Dynamic Trailing Stop Buffer calculation (Percentage > R-multiple > Fixed USD)
+                if self.config.runner_trail_buffer_pct is not None and self.config.runner_trail_buffer_pct > 0 and open_price > 0:
+                    trail_buffer = round(open_price * (self.config.runner_trail_buffer_pct / 100.0), 2)
+                elif self.config.runner_trail_buffer_r is not None and self.config.runner_trail_buffer_r > 0:
                     trail_buffer = round(self.config.runner_trail_buffer_r * initial_risk_dist, 2)
                 elif is_btc:
                     trail_buffer = self.config.runner_trail_buffer_usd if self.config.runner_trail_buffer_usd > 50.0 else defaults["trail_buffer_usd"]
@@ -1938,7 +2022,7 @@ class GoldAutoTrader:
                     scaled_out_lots = 0.0
                     scaled_out_usd = 0.0
                     if cur_lots >= 0.02 and self.config.enable_partial_scale_out:
-                        close_lots = round(cur_lots * self.config.partial_scale_out_pct, 2)
+                        close_lots = max(0.01, round(cur_lots * self.config.partial_scale_out_pct, 2))
                         idempotency_key = f"SCALE_OUT_{ticket}_{close_lots:.2f}"
                         intent = self._get_close_intent(idempotency_key)
                         if intent and intent.get("status") in ("COMPLETED", "RECONCILED"):

@@ -53,6 +53,8 @@ class StrategyConfig:
     enable_ml_filter: bool = False
     min_win_probability: float = 0.50
     runner_t2_multiplier: float = 3.0
+    enable_macd_trigger2: bool = True
+    min_sl_pct: Optional[float] = None
     broker: Optional[Any] = None
     broker_port: Optional[int] = None
 
@@ -78,6 +80,17 @@ class StrategyConfig:
         d.pop("broker", None)
         data = json.dumps(d, sort_keys=True)
         return hashlib.sha256(data.encode("utf-8")).hexdigest()[:12]
+
+
+def resolve_effective_min_sl(
+    default_min_sl: float,
+    price: Optional[float],
+    min_sl_pct: Optional[float] = None,
+) -> float:
+    """Resolve effective minimum SL distance in USD from percentage override or fixed USD floor."""
+    if min_sl_pct is not None and min_sl_pct > 0 and price is not None and price > 0:
+        return round(float(price) * (float(min_sl_pct) / 100.0), 2)
+    return float(default_min_sl)
 
 
 def get_asset_risk_defaults(symbol: str) -> Dict[str, float]:
@@ -109,6 +122,41 @@ def get_asset_risk_defaults(symbol: str) -> Dict[str, float]:
         "min_lot": 0.01,
         "regime_adx_threshold": 23.0,
     }
+
+
+PER_ASSET_V2_CALIBRATION: Dict[str, Dict[str, Any]] = {
+    "XAU": {
+        "donchian_period": 10,
+        "adx_min_threshold": 22.0,
+        "runner_trail_buffer_usd": 2.25,
+        "enable_two_tier_polling": True,
+        "enable_macd_trigger2": True,
+    },
+    "BTC": {
+        "donchian_period": 20,
+        "adx_min_threshold": 28.0,
+        "runner_trail_buffer_usd": 262.50,
+        "enable_two_tier_polling": False,
+        "enable_macd_trigger2": False,
+    },
+    "ETH": {
+        "donchian_period": 10,
+        "adx_min_threshold": 28.0,
+        "runner_trail_buffer_usd": 7.50,
+        "enable_two_tier_polling": False,
+        "enable_macd_trigger2": False,
+    },
+}
+
+
+def get_per_asset_v2_calibration(symbol: str) -> Dict[str, Any]:
+    """Return the calibrated XM_LIVE_PER_ASSET_V2 execution parameters for a given symbol."""
+    sym = symbol.upper()
+    if "BTC" in sym:
+        return dict(PER_ASSET_V2_CALIBRATION["BTC"])
+    if "ETH" in sym:
+        return dict(PER_ASSET_V2_CALIBRATION["ETH"])
+    return dict(PER_ASSET_V2_CALIBRATION["XAU"])
 
 
 def calculate_lot_size(
@@ -696,6 +744,7 @@ def generate_donchian_momentum_hybrid_setup(
     runner_t2_multiplier: float = 3.0,
     adx_min_threshold: Optional[float] = None,
     require_slope_alignment: bool = True,
+    enable_macd_trigger2: bool = True,
     require_broker: bool = False,
     broker: Optional[Any] = None,
     broker_port: Optional[int] = None,
@@ -926,7 +975,7 @@ def generate_donchian_momentum_hybrid_setup(
     # TRIGGER 2: Momentum Continuation (SuperTrend + MACD Cross)
     # Evaluated when no fresh Donchian breakout occurred on this bar
     # -------------------------------------------------------------
-    if action == "HOLD":
+    if enable_macd_trigger2 and action == "HOLD":
         macd_line = macd_res["macd"]
         macd_sig = macd_res["signal"]
         if (
@@ -1077,6 +1126,7 @@ def generate_compounding_ladder_setup(
     require_slope_alignment: bool = True,
     runner_t2_multiplier: float = 3.0,
     enable_ml_filter: bool = False,
+    enable_macd_trigger2: bool = True,
     strategy_config: Optional[StrategyConfig] = None,
     require_broker: bool = False,
 ) -> Dict[str, Any]:
@@ -1116,6 +1166,7 @@ def generate_compounding_ladder_setup(
         enable_ml_filter=enable_ml_filter,
         min_win_probability=min_win_probability,
         runner_t2_multiplier=runner_t2_multiplier,
+        enable_macd_trigger2=enable_macd_trigger2,
     )
     cfg.validate()
 
@@ -1153,6 +1204,7 @@ def generate_compounding_ladder_setup(
             adx_min_threshold=cfg.adx_min_threshold,
             require_slope_alignment=cfg.require_slope_alignment,
             runner_t2_multiplier=cfg.runner_t2_multiplier,
+            enable_macd_trigger2=cfg.enable_macd_trigger2,
             require_broker=require_broker,
             broker=cfg.broker,
             broker_port=cfg.broker_port,
@@ -1174,7 +1226,8 @@ def generate_compounding_ladder_setup(
         is_hybrid = False
 
     # Calculate bracket order specs with dynamic ATR stop loss and compounding matrix lots.
-    min_sl = get_asset_risk_defaults(symbol)["min_sl_dist"]
+    default_min_sl = get_asset_risk_defaults(symbol)["min_sl_dist"]
+    min_sl = resolve_effective_min_sl(default_min_sl, market_price, cfg.min_sl_pct)
     bracket_order = ladder.calculate_bracket_order(
         current_price=market_price,
         direction=action if action in ("BUY", "SELL") else "BUY",

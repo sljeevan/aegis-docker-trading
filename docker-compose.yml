@@ -247,26 +247,37 @@ services:
       - aegis-net
 
   # ============================================================================
-  # 7. Decoupled On-Demand Backtest Engine (CPU/RAM Capped & Config Protected)
-  # Invoked on-demand: docker compose run --rm backtester --profile ftmo_100k
+  # 7. Persistent Backtesting Engine & Strategy Vault Lab (Port 8790)
+  # Clones live XM config safely, stores named strategy variants & runs audits
   # ============================================================================
   backtester:
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: Dockerfile.backtester
     container_name: aegis-backtester
-    profiles:
-      - tools
+    hostname: aegis-backtester
+    restart: unless-stopped
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: '1500M'
-    entrypoint: ["python3", "scripts/run_account_backtest.py"]
+          cpus: '2.0'
+          memory: '2000M'
+    environment:
+      - PYTHONPATH=/app/src
+      - BACKTESTER_PORT=8790
+      - GOLD_TRADING_DATA_DIR=/app/data
+      - OPENBB_SERVICE_URL=http://openbb-service:8789
+      - AEGIS_BACKTESTER_VAULT_DIR=/app/data/backtester/vault
+      - AEGIS_BACKTESTER_DEFAULT_CAPITAL=3000.0
+      - AEGIS_LIVE_XM_ENV_PATH=/app/configs/xm_live.env
+    ports:
+      - "${DOCKER_BACKTESTER_PORT:-8790}:8790"
     volumes:
       - ./src:/app/src:ro
       - ./scripts:/app/scripts:ro
       - ./configs:/app/configs:ro
+      - ./tests:/app/tests:ro
+      - ./data/backtester:/app/data/backtester
       - ./reports:/app/reports
       - ./data/models:/app/data/models:ro
     networks:

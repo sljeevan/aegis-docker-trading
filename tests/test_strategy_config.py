@@ -6,8 +6,16 @@ import pytest
 from gold_trader.brokers.base import BaseBroker
 from gold_trader.core.auto_trader import AutoTraderConfig, GoldAutoTrader
 from gold_trader.core.indicators import detect_market_regime
-from gold_trader.core.strategy_engine import StrategyConfig, get_asset_risk_defaults
-from gold_trader.scripts.run_auto_trader import resolve_symbol_ml_filter
+from gold_trader.core.strategy_engine import (
+    StrategyConfig,
+    generate_donchian_momentum_hybrid_setup,
+    get_asset_risk_defaults,
+    get_per_asset_v2_calibration,
+)
+from gold_trader.scripts.run_auto_trader import (
+    resolve_symbol_ml_filter,
+    resolve_symbol_runtime_params,
+)
 
 
 def test_strategy_config_enable_ml_filter():
@@ -190,3 +198,197 @@ def test_ml_train_quality_gate_preserves_existing_model(tmp_path):
         assert len(list((tmp_path / "backups").glob("gold_ml_barrier.joblib.*.bak"))) == 1
         loaded = joblib.load(model_file)
         assert loaded["model"] != "sentinel"
+
+
+def test_bridge_server_tz_normalization_winter_and_summer():
+    from gold_trader.bridge_server import _mt5_server_ts_to_utc
+
+    # Winter (UTC+2): 2026-11-30 01:31:22 broker server -> 2026-11-29 23:31:22 UTC
+    winter_server_ts = int(datetime(2026, 11, 30, 1, 31, 22, tzinfo=timezone.utc).timestamp())
+    assert _mt5_server_ts_to_utc(winter_server_ts).isoformat() == "2026-11-29T23:31:22+00:00"
+
+    # Summer EU DST (UTC+3): 2026-07-15 15:00:00 broker server -> 2026-07-15 12:00:00 UTC
+    summer_server_ts = int(datetime(2026, 7, 15, 15, 0, 0, tzinfo=timezone.utc).timestamp())
+    assert _mt5_server_ts_to_utc(summer_server_ts).isoformat() == "2026-07-15T12:00:00+00:00"
+
+
+def test_bridge_and_data_feed_stale_rates_rejection():
+    from types import SimpleNamespace
+    from gold_trader.bridge_server import _validate_rates_freshness
+    from gold_trader.core.data_feed import fetch_gold_candles, validate_broker_rates_freshness
+
+    # Build 35 hourly candles ending at 2026-11-29 20:00 UTC (12h30m old vs 2026-11-30 08:30 UTC)
+    now_utc = datetime(2026, 11, 30, 8, 30, 0, tzinfo=timezone.utc)
+    server_rates = []
+    dict_rates = []
+    for i in range(35):
+        bar_utc_ts = int(datetime(2026, 11, 28, 10, 0, 0, tzinfo=timezone.utc).timestamp()) + i * 3600
+        # Add +2h to mimic MT5 broker server epoch in winter
+        server_ts = bar_utc_ts + 7200
+        px = 59000.0 + i * 10.0
+        server_rates.append({"time": server_ts, "open": px - 5.0, "high": px + 20.0, "low": px - 20.0, "close": px})
+        bar_dt = datetime.fromtimestamp(bar_utc_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M")
+        dict_rates.append({"date": bar_dt, "open": px - 5.0, "high": px + 20.0, "low": px - 20.0, "close": px, "volume": 100.0})
+
+    # Latest bar is 2026-11-29 20:00 UTC (12h30m old vs 08:30 UTC) -> rejected
+    stale_reason = _validate_rates_freshness("BTCUSD", server_rates, 3600, now_utc=now_utc)
+    assert stale_reason is not None and "old" in stale_reason
+
+    # Fresh bar matching now_utc, but tick lags or price diverges > 2 * ATR -> rejected
+    fresh_server_rates = []
+    for i in range(20):
+        server_ts = int(datetime(2026, 11, 29, 15, 0, 0, tzinfo=timezone.utc).timestamp()) + i * 3600
+        fresh_server_rates.append({"time": server_ts, "open": 59000.0, "high": 59040.0, "low": 58960.0, "close": 59000.0})
+    tick_now_server = int(datetime(2026, 11, 30, 10, 30, 0, tzinfo=timezone.utc).timestamp())
+    assert _validate_rates_freshness("BTCUSD", fresh_server_rates, 3600, tick=SimpleNamespace(time=tick_now_server, bid=59010.0), now_utc=now_utc) is None
+    div_reason = _validate_rates_freshness("BTCUSD", fresh_server_rates, 3600, tick=SimpleNamespace(time=tick_now_server, bid=59500.0), now_utc=now_utc)
+    assert div_reason is not None and "diverges" in div_reason
+
+    # DataFeed fails closed on stale rates when require_broker=True
+    mock_broker = MagicMock(spec=BaseBroker)
+    mock_broker.get_rates.return_value = dict_rates
+    mock_broker.get_symbol_info.return_value = {"status": "SUCCESS", "bid": 59340.0, "ask": 59380.0}
+    assert validate_broker_rates_freshness(dict_rates, "1h", "BTCUSD", broker=mock_broker, now_utc=now_utc) is not None
+    with pytest.raises(RuntimeError, match="DATA_UNAVAILABLE"):
+        fetch_gold_candles("BTCUSD", period="1mo", interval="1h", require_broker=True, broker=mock_broker)
+
+
+def test_auto_trader_bypasses_weak_ml_model_and_logs_timeframe(caplog):
+    import joblib
+    import logging
+
+    mock_broker = MagicMock(spec=BaseBroker)
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        model_path = f"{tmp_dir}/btc_ml_barrier.joblib"
+        joblib.dump(
+            {
+                "model": "dummy_model",
+                "feature_names": [
+                    "body_ratio", "lower_wick_ratio", "upper_wick_ratio", "range_to_atr",
+                    "dist_ema20_atr", "dist_ema50_atr", "dist_ema200_atr", "macro_trend_divergence",
+                    "rsi14", "rsi_delta_3", "supertrend_dir", "donchian10_pos", "donchian20_pos",
+                    "donchian_width_atr", "macd_hist_atr", "atr_ratio_50", "hour_sin", "hour_cos",
+                    "is_london_session", "is_ny_session", "is_overlap_session", "candle_direction",
+                    "trade_direction_sign",
+                ],
+                "metadata": {"symbol": "BTCUSD", "avg_auc": 0.494, "trained_at": "2026-11-30T00:00:00Z"},
+            },
+            model_path,
+        )
+        cfg = AutoTraderConfig(
+            symbol="BTCUSD",
+            timeframe="1h",
+            enable_ml_filter=True,
+            ml_model_path=model_path,
+            min_model_cv_auc=0.51,
+            ml_required=False,
+            db_path=f"{tmp_dir}/btc.db",
+        )
+        trader = GoldAutoTrader(broker=mock_broker, config_override=cfg)
+        with caplog.at_level(logging.WARNING):
+            res = trader._evaluate_ml_gate("BTCUSD", "SELL", 0.45)
+        assert res["approved"] is True
+        assert res.get("bypassed") is True
+        assert "0.494 < 0.510" in caplog.text
+
+
+def test_enable_macd_trigger2_flag_suppresses_trigger2_entries():
+    """Verify enable_macd_trigger2=False skips Trigger 2 MACD Momentum entries cleanly."""
+    from datetime import datetime, timedelta, timezone
+
+    # Build monotonic series where closed bar has SuperTrend up, close > EMA50, no fresh Donchian touch,
+    # and a synthetic bullish MACD cross on closed bar -1.
+    start = datetime(2026, 9, 1, 0, 0, tzinfo=timezone.utc)
+    candles = []
+    px = 3500.0
+    for i in range(120):
+        dt = (start + timedelta(hours=i)).strftime("%Y-%m-%d %H:%M")
+        # Gentle dip then sharp recovery so SuperTrend stays bullish while MACD dips & crosses up
+        if 108 <= i <= 114:
+            delta = -2.0
+        elif i >= 115:
+            delta = 4.0
+        else:
+            delta = 2.0
+        o = px
+        c = px + delta
+        h = max(o, c) + 0.5
+        l = min(o, c) - 0.5
+        candles.append({"date": dt, "open": o, "high": h, "low": l, "close": c, "volume": 100.0})
+        px = c
+
+    with patch("gold_trader.core.strategy_engine.fetch_gold_candles", return_value=candles):
+        res_on = generate_donchian_momentum_hybrid_setup(
+            symbol="BTCUSD",
+            timeframe="1h",
+            donchian_period=20,
+            enable_macd_trigger2=True,
+        )
+        res_off = generate_donchian_momentum_hybrid_setup(
+            symbol="BTCUSD",
+            timeframe="1h",
+            donchian_period=20,
+            enable_macd_trigger2=False,
+        )
+
+    assert "error" not in res_on
+    assert "error" not in res_off
+    # Even if conditions produce HOLD or BUY under res_on, res_off can never trigger Trigger 2
+    if "MACD Momentum" in str(res_on.get("reason", "")):
+        assert res_on["action"] in ("BUY", "SELL")
+        assert res_off["action"] == "HOLD"
+
+
+def test_per_asset_v2_runtime_params_and_legacy_preservation():
+    """Verify --per-asset-v2 sets exact XAU/BTC/ETH overrides while keeping legacy mode unchanged."""
+    from types import SimpleNamespace
+
+    v2_args = SimpleNamespace(
+        per_asset_v2=True,
+        donchian_period=10,
+        adx_min_threshold=None,
+        runner_trail_buffer=2.25,
+        enable_two_tier=True,
+        enable_macd_trigger2=True,
+    )
+    xau = resolve_symbol_runtime_params("XAUUSD", v2_args)
+    btc = resolve_symbol_runtime_params("BTCUSD", v2_args)
+    eth = resolve_symbol_runtime_params("ETHUSD", v2_args)
+
+    assert xau == get_per_asset_v2_calibration("XAUUSD")
+    assert xau["donchian_period"] == 10
+    assert xau["adx_min_threshold"] == 22.0
+    assert xau["runner_trail_buffer_usd"] == 2.25
+    assert xau["enable_two_tier_polling"] is True
+    assert xau["enable_macd_trigger2"] is True
+
+    assert btc["donchian_period"] == 20
+    assert btc["adx_min_threshold"] == 28.0
+    assert btc["runner_trail_buffer_usd"] == 262.50
+    assert btc["enable_two_tier_polling"] is False
+    assert btc["enable_macd_trigger2"] is False
+
+    assert eth["donchian_period"] == 10
+    assert eth["adx_min_threshold"] == 28.0
+    assert eth["runner_trail_buffer_usd"] == 7.50
+    assert eth["enable_two_tier_polling"] is False
+    assert eth["enable_macd_trigger2"] is False
+
+    # Legacy defaults remain completely intact when per_asset_v2=False
+    legacy_args = SimpleNamespace(
+        per_asset_v2=False,
+        donchian_period=10,
+        adx_min_threshold=None,
+        runner_trail_buffer=4.50,
+        enable_two_tier=True,
+        enable_macd_trigger2=True,
+    )
+    leg_btc = resolve_symbol_runtime_params("BTCUSD", legacy_args)
+    leg_eth = resolve_symbol_runtime_params("ETHUSD", legacy_args)
+    assert leg_btc["donchian_period"] == 10
+    assert leg_btc["adx_min_threshold"] is None
+    assert leg_btc["runner_trail_buffer_usd"] == 525.0
+    assert leg_btc["enable_two_tier_polling"] is True
+    assert leg_btc["enable_macd_trigger2"] is True
+    assert leg_eth["adx_min_threshold"] == 22.0
+    assert leg_eth["runner_trail_buffer_usd"] == 15.0

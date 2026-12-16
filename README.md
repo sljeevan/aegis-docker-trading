@@ -65,7 +65,7 @@ graph TD
 | **`trader-xm-live`** | `aegis-xm-live` | **`8081`** | `8080` (noVNC) | XM Live broker node ($75.44 flat risk, 1:2 R:R) |
 | **`trader-ftmo-100k`** | `aegis-ftmo-100k` | **`8082`** | `8080` (noVNC) | FTMO $100k prop firm node (0.40% risk, -2.5% breaker) |
 | **`trader-the5ers-100k`**| `aegis-the5ers-100k`| **`8083`** | `8080` (noVNC) | The5ers $100k prop firm node (0.30% risk, -2.0% breaker) |
-| **`backtester`** | `aegis-backtester` | *CLI* | *CLI* | On-demand profile-aware historical backtest simulator |
+| **`backtester`** | `aegis-backtester` | **`8790`** | `8790` (HTTP) | Persistent Backtesting Engine & Strategy Vault Lab |
 
 ---
 
@@ -134,27 +134,42 @@ Access the interfaces:
 
 ---
 
-## 5. Profile-Aware Backtesting Lab
+## 5. Persistent Backtesting Engine & Strategy Vault Lab
 
-Run isolated, reproducible historical simulations across broker profiles and prop firm evaluation rules:
+The `aegis-backtester` container (`Dockerfile.backtester`, port `8790`) runs completely isolated from live trading:
+- **Clones `aegis-xm-live` safely** on startup (stripping all broker credentials) into `data/backtester/vault/strategies/xm_live_baseline.*`.
+- **Stores named strategy variants** (`CANDIDATE`, `PASSED`, `FAILED`, `LIVE_ACTIVE`) with walk-forward, 1.5x/2.0x spread+slippage stress, and 5,000-trial Monte Carlo audits.
+- **Portability across VPSs**: Export/import the entire credential-free Strategy Vault (`data/backtester/vault/`) in one command.
+- **Gated live promotion**: Preview diff inside the container (`configs/` is mounted `:ro`) and apply only via host CLI with automatic timestamped backups.
 
 ```bash
-# 1. Run backtest for FTMO $100k profile over 1 year
-docker compose run --rm backtester --profile ftmo_100k --period 1y
+# 1. Start the persistent Backtesting Engine container
+docker compose up -d --no-deps --build backtester
 
-# 2. Run backtest for The5ers $100k profile over 6 months
-docker compose run --rm backtester --profile the5ers_100k --period 6mo
+# 2. List stored strategies & inspect live baseline clone
+docker exec aegis-backtester python3 scripts/strategy_lab.py list
 
-# 3. Run backtest for XM Live profile over 2 years
-docker compose run --rm backtester --profile xm_live --period 2y
+# 3. Clone a named candidate strategy for an experiment
+docker exec aegis-backtester python3 scripts/strategy_lab.py clone xm_live_baseline xm_v3_btc_adx30 \
+  --set max_daily_loss_usd=225.0 --set BTCUSD.adx_min=30.0 \
+  --description "Raise BTC ADX threshold to 30 & daily cap to $225"
+
+# 4. Run full validated backtest (Walk-Forward + Stress + 5,000-trial Monte Carlo) inside Docker
+docker exec aegis-backtester python3 scripts/strategy_lab.py run xm_v3_btc_adx30 --period 1y
+
+# 5. Compare all stored strategies side-by-side
+docker exec aegis-backtester python3 scripts/strategy_lab.py compare
+
+# 6. Export / Import Strategy Vault when migrating to a new VPS
+docker exec aegis-backtester python3 scripts/strategy_lab.py export-vault --output data/backtester/aegis_vault_bundle.json
+# On new VPS:
+docker exec aegis-backtester python3 scripts/strategy_lab.py import-vault data/backtester/aegis_vault_bundle.json
+
+# 7. Preview & promote a validated winner back to configs/xm_live.env (run on host)
+python3 scripts/strategy_lab.py promote xm_v3_btc_adx30
+python3 scripts/strategy_lab.py promote xm_v3_btc_adx30 --apply
+docker compose up -d --force-recreate trader-xm-live
 ```
-
-### Available Account Profiles
-* `xm_live`: Spot Gold XM Live baseline ($1,000 seed, $75.44 flat risk, 1.25R target)
-* `ftmo_100k`: $100k initial balance, 0.40% risk ($400), 5% max daily DD, 10% target
-* `the5ers_100k`: $100k initial balance, 0.30% risk ($300), 3% max daily DD, 6% target
-* `blueguardian_50k`: $50k initial balance, 0.40% risk ($200), 4% max daily DD
-* `sandbox_demo`: $1,000 sandbox test profile
 
 Generated reports are automatically saved to `reports/backtests/` in both `.md` and `.json` formats.
 

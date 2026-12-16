@@ -20,6 +20,13 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from gold_trader.backtest.engine import AccountBacktestEngine
 from gold_trader.backtest.profile_loader import load_profile
 from gold_trader.backtest.reporter import BacktestReporter
+from gold_trader.backtest.strategy_vault import StrategyVault
+from gold_trader.backtest.validation import (
+    compute_walk_forward,
+    run_monte_carlo,
+    run_stress_tests,
+    serialize_validation,
+)
 
 
 def main():
@@ -32,6 +39,11 @@ def main():
         "-p",
         default="xm_live",
         help="Account profile name ('xm_live', 'ftmo_100k', 'the5ers_100k', 'blueguardian_50k') or path to .env file",
+    )
+    parser.add_argument(
+        "--strategy",
+        default=None,
+        help="Named strategy from Strategy Vault (overrides --profile and records run history back to vault)",
     )
     parser.add_argument(
         "--symbols",
@@ -58,6 +70,14 @@ def main():
         default=10,
         help="Linux CPU niceness (default: 10, ensures background backtest never starves live trading)",
     )
+
+    # Robustness Validation Suite (Walk-Forward, Stress Tests & Monte Carlo)
+    val_group = parser.add_argument_group("Validation & Stress Testing")
+    val_group.add_argument("--validate", action="store_true", help="Run full validation suite (walk-forward + stress tests + 5,000-trial Monte Carlo)")
+    val_group.add_argument("--walk-forward", action="store_true", help="Compute chronological walk-forward fold breakdown")
+    val_group.add_argument("--fold-months", type=int, default=6, help="Months per chronological walk-forward fold (default: 6)")
+    val_group.add_argument("--stress-test", action="store_true", help="Run 1.5x/2.0x spread+slippage and dropped-winner stress tests")
+    val_group.add_argument("--monte-carlo", type=int, nargs="?", const=5000, default=0, help="Run N-trial Monte Carlo bootstrap (default when flag given: 5000)")
 
     # Runtime Parameter Tuning Overrides (In-Memory Only, Zero Live Impact)
     tuning_group = parser.add_argument_group("Tuning Overrides (In-Memory Only)")
@@ -88,6 +108,8 @@ def main():
         overrides["risk_pct"] = args.tune_risk_pct
     if args.starting_balance is not None:
         overrides["starting_balance"] = args.starting_balance
+    elif os.getenv("AEGIS_BACKTESTER_DEFAULT_CAPITAL") and args.profile.lower().strip() in ("xm_live", "sandbox_demo"):
+        overrides["starting_balance"] = float(os.getenv("AEGIS_BACKTESTER_DEFAULT_CAPITAL"))
     if args.tune_fixed_risk is not None:
         overrides["fixed_risk_usd"] = args.tune_fixed_risk
     if args.tune_rr is not None:
@@ -109,8 +131,15 @@ def main():
     print(f"🚀 AEGIS ALPHA — ACCOUNT BACKTEST ENGINE: {args.profile.upper()}")
     print("=" * 90)
 
-    # 1. Load Profile
-    profile = load_profile(args.profile, overrides=overrides)
+    # 1. Load Profile (or Named Strategy from Strategy Vault)
+    vault = StrategyVault() if args.strategy else None
+    if args.strategy:
+        profile = vault.to_account_profile(args.strategy, runtime_overrides=overrides)
+        label = args.strategy.upper()
+    else:
+        profile = load_profile(args.profile, overrides=overrides)
+        label = args.profile.upper()
+    print(f"Active Target:     {label}")
     print(f"Account Profile:   {profile.name} (Prefix: {profile.account_prefix})")
     print(f"Starting Capital:  ${profile.starting_balance:,.2f}")
     print(f"Risk Calibration:  {profile.risk_mode} ({profile.risk_pct:.2f}% equity / ${profile.fixed_risk_usd:.2f} flat)")
@@ -126,9 +155,32 @@ def main():
     print(f"Executing {args.period} walk-forward simulation across multi-asset bars...")
     result = engine.run(period=args.period)
 
-    # 3. Save Reports
-    output_dir = Path(args.output_dir)
-    md_path, json_path = BacktestReporter.save(result, output_dir)
+    # 2b. Optional Validation Suite (Walk-Forward, Stress Tests, Monte Carlo)
+    do_wf = args.validate or args.walk_forward
+    do_st = args.validate or args.stress_test
+    mc_trials = args.monte_carlo if args.monte_carlo > 0 else (5000 if args.validate else 0)
+
+    wf_report = compute_walk_forward(result, fold_months=args.fold_months) if do_wf else None
+    st_report = run_stress_tests(engine, period=args.period) if do_st else None
+    mc_report = (
+        run_monte_carlo(result.trades, starting_balance=profile.starting_balance, trials=mc_trials)
+        if mc_trials > 0
+        else None
+    )
+    validation_payload = serialize_validation(wf_report, st_report, mc_report)
+
+    # 3. Save Reports (and update Strategy Vault ledger if running a named strategy)
+    output_dir = Path(args.output_dir) / args.strategy if args.strategy else Path(args.output_dir)
+    md_path, json_path = BacktestReporter.save(result, output_dir, validation=validation_payload)
+    if vault is not None and args.strategy:
+        vault.record_backtest_run(
+            name=args.strategy,
+            period=args.period,
+            result=result,
+            validation=validation_payload,
+            report_md=str(md_path),
+            report_json=str(json_path),
+        )
 
     # 4. Display Terminal Summary
     c = result.compliance
@@ -155,6 +207,32 @@ def main():
         print(f"Phase 1 Completion:    {'✅ Passed on ' + str(c.phase1_date) if c.phase1_passed else '⏳ In Progress'}")
         print(f"Phase 2 Completion:    {'✅ Passed on ' + str(c.phase2_date) if c.phase2_passed else '⏳ In Progress'}")
         print(f"Estimated Net Payout:  +${c.funded_payout_usd:,.2f} ({profile.profit_split_pct:.0f}% profit split)")
+
+    if wf_report and wf_report.folds:
+        print(f"\n--- WALK-FORWARD VALIDATION ({wf_report.profitable_folds}/{wf_report.total_folds} Folds Profitable) ---")
+        for f in wf_report.folds:
+            print(
+                f"  {f.fold_name:<26} | {f.trades:4d}t ({f.win_rate_pct:5.1f}% WR) | PF={f.profit_factor:4.2f} | "
+                f"{f.net_r:+6.1f}R | ${f.net_profit_usd:+9.2f} | P2TDD=-${f.peak_to_trough_dd_usd:,.2f}"
+            )
+
+    if st_report and st_report.scenarios:
+        print("\n--- SPREAD & SLIPPAGE STRESS TESTS ---")
+        for sc in st_report.scenarios:
+            badge = "PASS" if sc.survived_profitable else "FAIL"
+            print(
+                f"  [{badge}] {sc.name:<34} | {sc.trades:4d}t ({sc.win_rate_pct:5.1f}% WR) | PF={sc.profit_factor:4.2f} | "
+                f"${sc.net_profit_usd:+9.2f} | P2TDD=-${sc.peak_to_trough_dd_usd:,.2f}"
+            )
+
+    if mc_report and mc_report.trials > 0:
+        print(f"\n--- MONTE CARLO BOOTSTRAP ({mc_report.trials:,} Trials) ---")
+        print(f"  Profitable Sequences:  {mc_report.profitable_pct:.2f}% | Ruin (Eq<=0): {mc_report.ruin_probability_pct:.2f}%")
+        print(
+            f"  Peak-to-Trough DD:     p50=-${mc_report.p2t_dd_p50_usd:,.2f} | "
+            f"p95=-${mc_report.p2t_dd_p95_usd:,.2f} | p99=-${mc_report.p2t_dd_p99_usd:,.2f} | "
+            f"MinEq p5=${mc_report.min_equity_p5_usd:,.2f}"
+        )
 
     print("\n--- GENERATED ARTIFACTS ---")
     print(f"📄 Markdown Report: {md_path}")

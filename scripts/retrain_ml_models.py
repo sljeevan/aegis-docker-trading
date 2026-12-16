@@ -18,6 +18,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 sys.path.insert(0, str(PROJECT_ROOT))
 
+import joblib
+import sklearn
 from gold_trader.core.ml_filter import GoldMLPredictor
 
 logging.basicConfig(
@@ -38,11 +40,12 @@ def retrain_models(
     models_dir: Path,
     period: str = "2y",
     interval: str = "1h",
-    min_cv_auc: float = 0.49,
+    min_cv_auc: float = 0.52,
     max_brier: float = 0.26,
 ) -> Dict[str, Dict]:
     """Retrain ML models for the requested symbols with validation gates and atomic backups."""
     models_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("ML Retrainer runtime: python=%s, scikit-learn=%s, joblib=%s", sys.version.split()[0], sklearn.__version__, joblib.__version__)
     results: Dict[str, Dict] = {}
 
     for raw_sym in symbols:
@@ -104,7 +107,7 @@ def main() -> int:
     )
     parser.add_argument("--period", default="2y", help="Historical lookback period (default: 2y)")
     parser.add_argument("--interval", default="1h", help="Candle timeframe (default: 1h)")
-    parser.add_argument("--min-cv-auc", type=float, default=0.49, help="Minimum purged CV AUC to replace model (default: 0.49)")
+    parser.add_argument("--min-cv-auc", type=float, default=0.52, help="Minimum purged CV AUC to replace model (default: 0.52)")
     parser.add_argument("--max-brier", type=float, default=0.26, help="Maximum purged CV Brier score to replace model (default: 0.26)")
 
     args = parser.parse_args()

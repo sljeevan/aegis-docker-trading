@@ -1296,7 +1296,7 @@ def get_telemetry_overview():
         if isinstance(acct_0, dict):
             acct_0["unrealized_pnl"] = round(total_floating_pnl, 2)
             bal = float(acct_0.get("balance", 0.0))
-            if bal > 0:
+            if bal > 0 and not acct_0.get("equity"):
                 acct_0["equity"] = round(bal + total_floating_pnl, 2)
             acct_0["open_positions_count"] = len(open_positions)
 
@@ -1349,8 +1349,8 @@ def get_dashboard_overview():
             tele_accounts = store.get_accounts()
             for tacct in tele_accounts:
                 formatted = {
-                    "account_id": str(tacct.get("account_id") or "346439083"),
-                    "account_name": "XM Live (Account 346439083)",
+                    "account_id": str(tacct.get("account_id") or "92784083"),
+                    "account_name": f"XM Live (Account {tacct.get('account_id') or '92784083'})",
                     "server_name": str(tacct.get("broker") or "XMGlobal-MT5 10"),
                     "broker": str(tacct.get("broker") or "XM MT5"),
                     "balance": float(tacct.get("balance", 1500.00)),
@@ -1411,7 +1411,8 @@ def get_dashboard_overview():
 
     total_balance = bal_1 + bal_2
     total_equity = eq_1 + eq_2
-    total_unrealized = unrealized_1 + unrealized_2
+    live_open_positions = asset_data.get("open_positions", [])
+    total_unrealized = sum(float(p.get("pnl", 0.0)) for p in live_open_positions)
     total_today_pnl = today_realized_all if today_realized_all != 0.0 else (today_pnl_1 + today_pnl_2)
 
     overall_summary = {

@@ -5,11 +5,119 @@ Supports Yahoo Finance REST endpoint with user-agent rotation and clean parsing.
 from __future__ import annotations
 
 import json
+import logging
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from gold_trader.config import config
+
+logger = logging.getLogger("DataFeed")
+
+_TF_SECONDS_MAP: Dict[str, int] = {
+    "1m": 60,
+    "5m": 300,
+    "15m": 900,
+    "30m": 1800,
+    "1h": 3600,
+    "4h": 14400,
+    "1d": 86400,
+}
+
+
+def _parse_candle_dt_utc(date_str: str) -> Optional[datetime]:
+    """Parse candle date string into a timezone-aware UTC datetime."""
+    raw = str(date_str or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        pass
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def _is_market_expected_open(symbol: str, now_utc: datetime) -> bool:
+    sym_upper = symbol.upper()
+    if "BTC" in sym_upper or "ETH" in sym_upper:
+        return True
+    if (
+        (now_utc.weekday() == 4 and now_utc.hour >= 21)
+        or now_utc.weekday() == 5
+        or (now_utc.weekday() == 6 and (now_utc.hour < 22 or (now_utc.hour == 22 and now_utc.minute < 10)))
+    ):
+        return False
+    return True
+
+
+def _compute_atr14_from_dicts(candles: List[Dict[str, Any]]) -> float:
+    if len(candles) < 2:
+        return 0.0
+    window = candles[-15:]
+    trs = []
+    for i in range(1, len(window)):
+        h = float(window[i]["high"])
+        l = float(window[i]["low"])
+        prev_c = float(window[i - 1]["close"])
+        trs.append(max(h - l, abs(h - prev_c), abs(l - prev_c)))
+    return (sum(trs) / len(trs)) if trs else 0.0
+
+
+def validate_broker_rates_freshness(
+    rates: List[Dict[str, Any]],
+    interval: str,
+    symbol: str,
+    broker: Optional[Any] = None,
+    now_utc: Optional[datetime] = None,
+) -> Optional[str]:
+    """
+    Validate that live broker rates are not stale cache or wildly divergent from live bid.
+    Returns None when fresh, or a descriptive error reason string if stale.
+    """
+    if not rates:
+        return f"Empty rates for {symbol}"
+
+    tf_sec = _TF_SECONDS_MAP.get(interval.lower(), 3600)
+    max_age_sec = 2 * tf_sec
+    now_dt = now_utc or datetime.now(timezone.utc)
+
+    latest_dt = _parse_candle_dt_utc(str(rates[-1].get("date", "")))
+    if latest_dt is None:
+        return f"Unparseable latest candle timestamp: {rates[-1].get('date')!r}"
+
+    if _is_market_expected_open(symbol, now_dt):
+        age_sec = (now_dt - latest_dt).total_seconds()
+        if age_sec > max_age_sec:
+            return (
+                f"Latest bar {latest_dt.strftime('%Y-%m-%d %H:%M UTC')} is {int(age_sec)}s old "
+                f"(> {max_age_sec}s)"
+            )
+
+    if broker is not None and hasattr(broker, "get_symbol_info") and len(rates) >= 15:
+        try:
+            sym_info = broker.get_symbol_info(symbol)
+            if isinstance(sym_info, dict) and sym_info.get("status") == "SUCCESS":
+                live_bid = float(sym_info.get("bid", 0.0) or 0.0)
+                if live_bid > 0:
+                    atr14 = _compute_atr14_from_dicts(rates)
+                    last_close = float(rates[-1]["close"])
+                    if atr14 > 0 and abs(last_close - live_bid) > 2.0 * atr14:
+                        return (
+                            f"Latest bar close {last_close:.2f} diverges from live bid {live_bid:.2f} "
+                            f"by {abs(last_close - live_bid):.2f} (> 2*ATR {2.0 * atr14:.2f})"
+                        )
+        except Exception:
+            pass
+
+    return None
 
 
 _USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -116,10 +224,21 @@ def fetch_gold_candles(
             count = calculate_required_candle_count(period=period, interval=interval, is_crypto=is_crypto)
             rates = active_broker.get_rates(symbol=broker_sym, timeframe=interval, count=count)
             if rates and len(rates) >= 30:
-                for r in rates:
-                    r.setdefault("source", "MT5_BROKER")
-                    r.setdefault("symbol", broker_sym)
-                return rates
+                stale_err = validate_broker_rates_freshness(
+                    rates=rates,
+                    interval=interval,
+                    symbol=broker_sym,
+                    broker=active_broker,
+                )
+                if stale_err:
+                    logger.warning("Rejected stale MT5 broker rates for %s (%s): %s", symbol, interval, stale_err)
+                    if require_broker:
+                        raise RuntimeError(f"DATA_UNAVAILABLE: Stale broker feed for {symbol} ({broker_sym}): {stale_err}")
+                else:
+                    for r in rates:
+                        r.setdefault("source", "MT5_BROKER")
+                        r.setdefault("symbol", broker_sym)
+                    return rates
         except Exception as e:
             if require_broker:
                 raise RuntimeError(f"DATA_UNAVAILABLE: Live broker feed unavailable for {symbol} ({broker_sym}): {e}") from e
@@ -183,7 +302,7 @@ def fetch_gold_candles(
             broker = SocketBroker()
             latest_date = candles[-1]["date"]
             live_rates = broker.get_rates(symbol=broker_sym, timeframe=interval, count=250)
-            if live_rates:
+            if live_rates and validate_broker_rates_freshness(live_rates, interval=interval, symbol=broker_sym, broker=broker) is None:
                 for r in live_rates:
                     if r.get("date", "") > latest_date:
                         r.setdefault("source", "MT5_BROKER")
